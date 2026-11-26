@@ -1635,3 +1635,111 @@ body:has(form:focus-within) .mobile-contact-bar { visibility: hidden; pointer-ev
   .video-proces { margin-top: 1.6rem; }
   .video-proces figcaption { font-size: .88rem; }
 }
+
+/* ---- 26.11.2026: ponuda „softver za reklame besplatno do 31. decembra" (naslovna) ---- */
+.hero-ponuda {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 100%;
+  margin-bottom: 1.1rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(14, 15, 17, 0.62);
+  border: 1px solid rgba(253, 105, 4, 0.55);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+}
+.hero-ponuda strong {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--signal);
+  color: #fff;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hero-ponuda:hover span { text-decoration: underline; }
+.reklame-ponuda {
+  padding: 5.5rem 0 4.5rem;
+  background: linear-gradient(180deg, #fff 0%, var(--signal-soft) 100%);
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+.rp-oznaka {
+  display: inline-block;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--signal);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.reklame-ponuda h2 {
+  margin: 1rem 0 0.9rem;
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.reklame-ponuda h2 span { color: var(--signal); }
+.rp-tekst > p { color: var(--body); font-size: 1.08rem; line-height: 1.6; }
+.rp-lista { list-style: none; margin: 1.4rem 0 1.8rem; padding: 0; display: grid; gap: 0.75rem; }
+.rp-lista li {
+  position: relative;
+  padding-left: 2rem;
+  color: var(--body);
+  line-height: 1.5;
+}
+.rp-lista li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--signal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+}
+.rp-lista strong { color: var(--ink); }
+.rp-napomena { margin-top: 0.9rem; font-size: 0.88rem !important; color: var(--muted) !important; }
+.rp-slika { margin: 0; }
+.rp-slika img {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-left: auto;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-lg);
+  background: #fff;
+}
+.rp-kontakt {
+  margin-top: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--signal);
+  border-radius: 10px;
+  background: var(--signal-soft);
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .reklame-ponuda { padding: 3.5rem 0 3rem; }
+  .rp-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .rp-slika img { margin: 0 auto; }
+  .reklame-ponuda .btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .hero-ponuda { font-size: 0.85rem; border-radius: 16px; align-items: flex-start; }
+  .hero-ponuda strong { margin-top: 0.05rem; }
+}
