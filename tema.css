@@ -121,16 +121,17 @@ main :where(p, li, td, figcaption) a:where(:not(.btn, .text-link)):hover {
     border-color 0.2s,
     color 0.2s;
 }
+/* Lazar 27.11: na narandžastoj pozadini uvek bela slova, nikad crna */
 .btn-primary,
 nav .btn-primary {
-  background: var(--signal);
-  color: #111;
+  background: var(--signal-dark);
+  color: #fff;
   box-shadow: var(--sh-orange);
 }
 .btn-primary:hover,
 nav .btn-primary:hover {
-  background: var(--signal-dark);
-  color: #111;
+  background: var(--signal-deep);
+  color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 14px 30px rgba(253, 105, 4, 0.32);
 }
