@@ -31,7 +31,7 @@ test("all existing public pages retain valid scripts, metadata and local destina
     ];
     for (const match of targets) {
       const href = match[1];
-      if (/^(?:https?:|mailto:|data:|tel:)/.test(href)) continue;
+      if (/^(?:https?:|mailto:|data:|tel:|viber:)/.test(href)) continue;
       const url = new URL(href, base);
       let dest = decodeURIComponent(url.pathname.slice(1)) || "index.html";
       if (dest.endsWith("/")) dest += "index.html";
@@ -74,7 +74,8 @@ test("internal navigation, canonicals, sitemap and redirects use extensionless U
     assert.doesNotMatch(html, /https:\/\/fulfilment\.rs\/[^"'\s<]*\.html/, file);
     assert.doesNotMatch(html, /url=[^"']*\.html/, file);
     assert.doesNotMatch(html, /<base\b/, file);
-    for (const match of html.matchAll(/(?:href|src)="(?!https?:|mailto:|data:|tel:|#)([^"]+)"/g))
+    // viber: dugme za Viber uz telefon 060 618 0003 (Lazar 27.11)
+    for (const match of html.matchAll(/(?:href|src)="(?!https?:|mailto:|data:|tel:|viber:|#)([^"]+)"/g))
       assert.match(match[1], /^\//, `${file}: ${match[1]} must be root-relative`);
   }
   const sitemap = read("sitemap.xml");
@@ -100,7 +101,8 @@ test("every indexable page has one H1, SEO-length title and description, extensi
     assert.ok(meta.length >= 110 && meta.length <= 158, `${file}: meta ${meta.length}`);
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
     assert.match(canonical, /^https:\/\/fulfilment\.rs\/([a-z0-9-]+|hvala\/)?$/, `${file}: canonical ${canonical}`);
-    assert.doesNotMatch(html, /[ČčCc]akum-pakum|\d[\d.]*\+?\s*paketa\s+(mesečno|dnevno)|\b48\s?h\b|48 sati|isti dan|\bSUS\b|na jugu Srbije|call centar|\bUskoro\b/, `${file}: forbidden phrase`);
+    // Lazar 27.11: brojke odobrene — dozvoljen je samo kapacitet „2.000 paketa dnevno“; mesečne brojke paketa i dalje ne.
+    assert.doesNotMatch(html, /[ČčCc]akum-pakum|\d[\d.]*\+?\s*paketa\s+mesečno|(?<![\d.])(?!2\.000 paketa dnevno)\d[\d.]*\+?\s*paketa\s+dnevno|\b48\s?h\b|48 sati|isti dan|\bSUS\b|na jugu Srbije|call centar|\bUskoro\b/, `${file}: forbidden phrase`);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const refsOrg = JSON.stringify(ld).includes('"@id":"https://fulfilment.rs/#organization"');
     assert.ok(refsOrg, `${file}: Organization @id reference`);
@@ -117,7 +119,8 @@ test("FAQ schema matches visible questions and answers, and unsupported public p
     const html = read(file);
     assert.doesNotMatch(
       html,
-      /400\.000|2\.000 m²|30\.000|48h|48 sati|fizički ne može|uvek jednako/,
+      // Lazar 27.11: „2.000 m² magacina“ je odobrena brojka.
+      /400\.000|30\.000|48h|48 sati|fizički ne može|uvek jednako/,
     );
     // Lazar 22.09 i 24.09: u cenu je uključena SAMO kurirska kesa — kutija, streč, bubble folija i punjenje nisu.
     assert.doesNotMatch(

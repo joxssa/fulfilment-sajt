@@ -405,9 +405,21 @@
     osvezi();
   }
 
+  // Dok je forma za ponudu na ekranu (naslovna: forma je na vrhu), plutajuće dugme
+  // „Zatražite ponudu" se sklanja da ne stoji preko polja i dugmeta za slanje.
+  function sakrijTrakuKodForme() {
+    const forma = document.getElementById("prijava");
+    if (!forma || !document.querySelector(".mobile-contact-bar")) return;
+    if (typeof IntersectionObserver !== "function") return;
+    new IntersectionObserver((ulazi) => {
+      ulazi.forEach((u) => document.body.classList.toggle("forma-na-ekranu", u.isIntersecting));
+    }, { threshold: 0.05 }).observe(forma);
+  }
+
   const start = () => {
     dolazak();
     trakaNapretka();
+    sakrijTrakuKodForme();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
