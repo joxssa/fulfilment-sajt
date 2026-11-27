@@ -1151,4 +1151,57 @@ body.forma-na-ekranu .mobile-contact-bar { visibility: hidden; pointer-events: n
   .p4-traka-red { animation: none !important; }
   .rp-d-stubovi i, .rp-d-stubovi b { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
+
+/* ---------- v8: svoj magacin + PAKUM — roba može da se deli (Lazar 27.11) ---------- */
+.pocetna .p4-deli { padding-top: 0; background: #fff; }
+.p4-deli-mreza {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: center;
+  padding: 56px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: radial-gradient(560px 340px at 100% 0%, rgba(253, 105, 4, 0.1), transparent 70%), var(--paper);
+}
+.p4-deli-tekst h2 { margin: 12px 0 14px; }
+.p4-deli-tekst > p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--body); }
+.p4-deli-lista { list-style: none; display: grid; gap: 14px; margin: 26px 0 30px; padding: 0; }
+.p4-deli-lista li { display: flex; align-items: flex-start; gap: 12px; font-size: 15.5px; line-height: 1.55; color: var(--body); }
+.p4-deli-lista strong { color: var(--ink); }
+.p4-deli-zn { flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 0; border-radius: 50%; background: var(--signal-dark); color: #fff; }
+.p4-deli-zn svg { width: 15px; height: 15px; }
+.p4-deli-prikaz { margin: 0; }
+.p4-deli-prikaz .p4-d-okvir { font-size: 13.5px; box-shadow: 0 30px 60px -30px rgba(15, 17, 20, 0.35); }
+.p4-deli-prikaz figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+/* demo: porudžbine i magacini */
+.p4-d-podela { list-style: none; padding: 0; }
+.p4-d-podela li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.p4-d-podela li:first-child { border-top: 0; padding-top: 2px; }
+.p4-d-podela span { flex: 1; min-width: 0; font-weight: 600; color: var(--ink); }
+.p4-d-podela em { font-style: normal; }
+.p4-d-podela .p4-d-cip:not(.je-pun) { background: #fff; border-color: var(--line-2); color: var(--ink); }
+.p4-d-magacini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.p4-d-magacini > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.p4-d-magacini > .je-pakum { background: var(--signal-soft); border-color: var(--signal-line); }
+.p4-d-magacini small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.p4-d-magacini .je-pakum small { color: var(--signal-deep); }
+.p4-d-magacini b { font-size: 18px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.p4-d-magacini span { font-size: 11.5px; color: var(--muted); }
+.p4-demo.je-ceka .p4-d-podela li { opacity: 0.3; }
+.p4-demo.je-ceka .p4-d-podela .p4-d-cip { opacity: 0; transform: scale(0.7); }
+.p4-demo.je-uziv .p4-d-podela li { animation: p4-d-red 0.45s var(--ease) var(--k, 0s) both; }
+.p4-demo.je-uziv .p4-d-podela .p4-d-cip { animation: p4-deli-cip 0.4s var(--ease) calc(var(--k, 0s) + 0.2s) both; }
+@keyframes p4-deli-cip { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 960px) {
+  .p4-deli-mreza { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 40px 32px; }
+}
+@media (max-width: 640px) {
+  .p4-deli-mreza { gap: 28px; padding: 28px 18px; border-radius: 20px; }
+  .p4-deli-tekst > p { font-size: 16px; }
+  .p4-deli-lista li { font-size: 15px; }
+  .p4-deli-tekst .btn { width: 100%; justify-content: center; }
+  .p4-d-magacini b { font-size: 15.5px; white-space: nowrap; }
+  .p4-d-magacini > div { padding: 9px 10px; }
+}
 /* ==== v7 kraj ==== */
