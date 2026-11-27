@@ -5,6 +5,7 @@
    3) kartice ulaze redom pri skrolu
    4) „Kako radimo“: paket ide niz liniju koraka, a desno se menja demo ekran TopOMS-a
    5) demo prikazi TopOMS-a „ožive“ kad uđu u ekran
+   6) v7: logoi brendova klize u dva reda (suprotni smerovi), stanu pod mišem i van ekrana
    Bez biblioteka. „Manje pokreta“ → ništa se ne kreće. Bez JS-a sve je vidljivo i u konačnom stanju. */
 (() => {
   "use strict";
@@ -41,7 +42,6 @@
   const GRUPE = [
     ".p4-pp",
     ".p4-sitne",
-    ".p4-brend-mreza",
     ".p4-usluge-lista",
     ".p4-mozaik",
     ".p4-sema-kol",
@@ -720,8 +720,62 @@
     });
   }
 
+  /* ─────────────────────────────  6. BRENDOVI KLIZE  ───────────────────────────── */
+
+  function trakaBrendova() {
+    const traka = document.querySelector(".p4-traka");
+    if (!(traka instanceof HTMLElement) || manjePokreta) return;
+    /** @type {HTMLElement[]} */
+    const redovi = [];
+    traka.querySelectorAll(".p4-traka-red").forEach((r) => {
+      if (r instanceof HTMLElement) redovi.push(r);
+    });
+    if (!redovi.length) return;
+    // animacije.js je logotipima dao „an-logo“ (providni do ulaska u ekran) — klonovi bi ostali providni zauvek
+    traka.querySelectorAll(".brand-logo").forEach((l) => {
+      l.classList.remove("an-logo", "an-vidi");
+      if (l instanceof HTMLElement) delete l.dataset.anK;
+    });
+    const originali = redovi.map((r) => Array.from(r.children));
+    traka.classList.add("je-klizi");
+
+    const slozi = () => {
+      const sirina = traka.clientWidth;
+      redovi.forEach((red, i) => {
+        red.querySelectorAll("[data-klon]").forEach((k) => k.remove());
+        const komplet = red.getBoundingClientRect().width; // jedan krug logoa, sa razmakom posle poslednjeg
+        if (!komplet) return;
+        const kopija = Math.ceil(sirina / komplet) + 1;
+        for (let k = 0; k < kopija; k++) {
+          originali[i].forEach((el) => {
+            const c = /** @type {HTMLElement} */ (el.cloneNode(true));
+            c.setAttribute("data-klon", "");
+            c.setAttribute("aria-hidden", "true");
+            red.appendChild(c);
+          });
+        }
+        red.style.setProperty("--pomak", `${-Math.round(komplet)}px`);
+        red.style.setProperty("--trajanje", `${Math.max(18, Math.round(komplet / 34))}s`);
+      });
+    };
+    slozi();
+
+    let poslednja = traka.clientWidth;
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => {
+        const w = traka.clientWidth;
+        if (Math.abs(w - poslednja) < 30) return;
+        poslednja = w;
+        slozi();
+      }).observe(traka);
+    }
+    // van ekrana stoji — ne troši bateriju na telefonu
+    prati(traka, (vidi) => traka.classList.toggle("je-van", !vidi), { threshold: 0 });
+  }
+
   const pokreni = () => {
     otkrivanje();
+    trakaBrendova();
     putPorudzbine();
     demoPrikazi();
     brojaci();

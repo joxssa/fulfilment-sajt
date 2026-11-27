@@ -1037,3 +1037,118 @@ body.forma-na-ekranu .mobile-contact-bar { visibility: hidden; pointer-events: n
   .p4-mozaik img { transition: none; }
   .p4-mozaik figure:hover img { transform: none; }
 }
+
+/* ==== v7 početak ==== */
+/* ---------- v7 (27.11, Lazar: „brendovi da se pomeraju, sredi još malo na dole“) ---------- */
+/* brendovi: dva reda klize u suprotnim smerovima; bez JS-a i uz „manje pokreta“ stoje kao uredna mreža */
+.p4-brend-panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); overflow: hidden; }
+.p4-traka { display: grid; flex: 1; align-content: center; gap: 14px; min-width: 0; padding: 26px 20px; overflow: hidden; }
+.p4-traka-red { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.pocetna .p4-traka .p4-brend { flex: none; width: 168px; min-height: 0; padding: 0; gap: 9px; background: none; }
+.pocetna .p4-traka .p4-brend .brand-logo { width: 100%; max-width: none; height: 78px; padding: 12px; border-radius: 16px; box-shadow: 0 10px 24px -18px rgba(15, 17, 20, 0.45); }
+.pocetna .p4-traka .p4-brend .brand-logo img { max-width: 132px; max-height: 46px; }
+.pocetna .p4-traka .p4-brend-ime { font-size: 13.5px; }
+.p4-traka.je-klizi {
+  padding: 26px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%);
+}
+.p4-traka.je-klizi .p4-traka-red { flex-wrap: nowrap; justify-content: flex-start; gap: 0; width: max-content; animation: p4-traka var(--trajanje, 36s) linear infinite; will-change: transform; }
+.p4-traka.je-klizi .p4-traka-red.je-nazad { animation-direction: reverse; }
+.pocetna .p4-traka.je-klizi .p4-brend { margin-right: 14px; }
+.p4-traka.je-klizi:hover .p4-traka-red,
+.p4-traka.je-van .p4-traka-red { animation-play-state: paused; }
+@keyframes p4-traka { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--pomak, -50%), 0, 0); } }
+.pocetna .p4-brend-vas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; transition: background 0.2s; }
+.pocetna .p4-brend-vas:hover { background: var(--signal-soft); color: var(--ink); }
+.pocetna .p4-brend-vas b { font-size: 16px; }
+.pocetna .p4-brend-vas span { font-size: 14.5px; font-weight: 700; color: var(--signal-deep); white-space: nowrap; }
+
+/* softver za reklame: demo prikaz umesto snimka ekrana */
+.rp-slika-demo { position: relative; width: 100%; max-width: 470px; margin-left: auto; }
+.rp-slika-demo::before { content: ""; position: absolute; inset: 10% -6% -6% 12%; z-index: 0; border-radius: 30px; background: radial-gradient(closest-side, rgba(253, 105, 4, 0.22), rgba(253, 105, 4, 0)); }
+.rp-slika-demo .p4-demo { position: relative; z-index: 1; }
+.rp-slika-demo .p4-d-okvir { border-radius: 20px; box-shadow: var(--sh-lg); font-size: 13.5px; }
+.rp-slika-demo .p4-d-glava { padding: 13px 18px; font-size: 13.5px; }
+.rp-slika-demo .p4-d-okvir > * + * { margin: 16px 18px 0; }
+.rp-slika-demo .p4-d-okvir > :last-child { margin-bottom: 18px; }
+.rp-slika-demo figcaption { position: relative; z-index: 1; margin-top: 12px; font-size: 12.5px; color: var(--muted); text-align: center; }
+.rp-d-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rp-d-kpi span { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--paper); }
+.rp-d-kpi small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.rp-d-kpi b { font-size: 22px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rp-d-kpi b.je-sig { color: var(--signal-dark); }
+.rp-d-graf { padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; }
+.rp-d-graf-glava { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+.rp-d-graf-glava b { font-size: 13px; color: var(--ink); }
+.rp-d-stubovi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 8px; height: 150px; }
+.rp-d-stubovi li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; }
+.rp-d-stubovi b { font-size: 11.5px; font-weight: 800; color: var(--signal-deep); font-variant-numeric: tabular-nums; }
+.rp-d-stubovi i { display: block; width: 100%; height: calc(var(--v, 0.8) * 100px); border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--signal) 0%, var(--signal-dark) 100%); transform-origin: 50% 100%; }
+.rp-d-stubovi li:nth-child(4) i { background: linear-gradient(180deg, #ff9a57 0%, var(--signal) 100%); box-shadow: 0 8px 18px -8px rgba(253, 105, 4, 0.7); }
+.rp-d-stubovi small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.p4-demo.je-ceka .rp-d-stubovi i { transform: scaleY(0); }
+.p4-demo.je-ceka .rp-d-stubovi b { opacity: 0; }
+.p4-demo.je-uziv .rp-d-stubovi i { animation: rp-rast 0.7s var(--ease) var(--k, 0s) both; }
+.p4-demo.je-uziv .rp-d-stubovi b { animation: p4-d-red 0.45s var(--ease) calc(var(--k, 0s) + 0.35s) both; }
+@keyframes rp-rast { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* zašto PAKUM: značka „7 godina“ na fotki, kao „17 h“ kod roka slanja */
+.p4-zasto-znak {
+  position: absolute;
+  right: -26px;
+  top: -26px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 136px;
+  height: 136px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 0 0 7px rgba(253, 105, 4, 0.5), 0 22px 44px -16px rgba(0, 0, 0, 0.55);
+  transform: rotate(6deg);
+}
+.p4-zasto-znak b { font-size: 50px; line-height: 0.95; font-weight: 800; letter-spacing: -0.04em; color: var(--signal); }
+.p4-zasto-znak small { margin-top: 4px; font-size: 11px; font-weight: 800; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; }
+
+@media (max-width: 1080px) {
+  .p4-traka.je-klizi { padding: 22px 0; }
+}
+@media (max-width: 960px) {
+  .rp-slika-demo { margin: 0 auto; }
+  .p4-zasto-znak { right: 12px; top: -22px; }
+}
+@media (max-width: 640px) {
+  .p4-brend-panel { border-radius: 18px; }
+  .p4-traka { gap: 10px; padding: 18px 12px; }
+  .p4-traka-red { gap: 10px; }
+  .pocetna .p4-traka .p4-brend { width: 128px; min-height: 0; padding: 0; gap: 7px; }
+  .pocetna .p4-traka .p4-brend .brand-logo { height: 62px; padding: 9px; border-radius: 13px; }
+  .pocetna .p4-traka .p4-brend .brand-logo img { max-width: 104px; max-height: 38px; }
+  .pocetna .p4-traka .p4-brend .brand-tvtop span { font-size: 19px; }
+  .pocetna .p4-traka .p4-brend-ime { font-size: 12.5px; }
+  .p4-traka.je-klizi { padding: 18px 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+  .pocetna .p4-traka.je-klizi .p4-brend { margin-right: 10px; }
+  .pocetna .p4-brend-vas { padding: 14px 16px; }
+  .pocetna .p4-brend-vas b { font-size: 15px; }
+  .pocetna .p4-brend-vas span { font-size: 13.5px; }
+  .rp-slika-demo .p4-d-okvir > * + * { margin: 14px 14px 0; }
+  .rp-slika-demo .p4-d-okvir > :last-child { margin-bottom: 14px; }
+  .rp-d-kpi b { font-size: 19px; }
+  .rp-d-kpi span { padding: 9px 9px; }
+  .rp-d-stubovi { gap: 5px; height: 136px; }
+  .rp-d-stubovi i { height: calc(var(--v, 0.8) * 88px); }
+  .p4-zasto-znak { width: 108px; height: 108px; right: 8px; top: -20px; }
+  .p4-zasto-znak b { font-size: 40px; }
+  .p4-zasto-znak small { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p4-traka-red { animation: none !important; }
+  .rp-d-stubovi i, .rp-d-stubovi b { animation: none !important; transform: none !important; opacity: 1 !important; }
+}
+/* ==== v7 kraj ==== */
