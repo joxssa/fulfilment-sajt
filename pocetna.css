@@ -1153,7 +1153,8 @@ body.forma-na-ekranu .mobile-contact-bar { visibility: hidden; pointer-events: n
 }
 
 /* ---------- v8: svoj magacin + PAKUM — roba može da se deli (Lazar 27.11) ---------- */
-.pocetna .p4-deli { padding-top: 0; background: #fff; }
+.pocetna .p4-deli { background: #fff; }
+.pocetna .p4-deli.je-nastavak { padding-top: 0; }
 .p4-deli-mreza {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -1193,8 +1194,29 @@ body.forma-na-ekranu .mobile-contact-bar { visibility: hidden; pointer-events: n
 .p4-demo.je-uziv .p4-d-podela li { animation: p4-d-red 0.45s var(--ease) var(--k, 0s) both; }
 .p4-demo.je-uziv .p4-d-podela .p4-d-cip { animation: p4-deli-cip 0.4s var(--ease) calc(var(--k, 0s) + 0.2s) both; }
 @keyframes p4-deli-cip { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+/* v9: reklamacije — ogledalo (prikaz levo), slika pri prijemu i izbor „šta dalje“ */
+.p4-deli-mreza.je-obrnuto { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+.p4-deli-mreza.je-obrnuto .p4-deli-prikaz { order: -1; }
+.p4-deli-akcije { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.p4-rk-demo .p4-d-foto { aspect-ratio: 16 / 9; }
+.p4-rk-demo .p4-d-foto img { object-position: 50% 30%; }
+.p4-rk-demo .p4-d-povrat .p4-d-cip { background: #fff; border-color: var(--line-2); color: var(--ink); }
+.p4-d-pitaj { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.p4-d-izbor { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.p4-d-okvir > .p4-d-pitaj + .p4-d-izbor { margin-top: 6px; }
+.p4-d-izbor li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; }
+.p4-d-izbor li.je-izabran { background: var(--signal-dark); border-color: var(--signal-dark); color: #fff; box-shadow: 0 8px 18px -10px rgba(253, 105, 4, 0.8); }
+.p4-d-izbor li.je-izabran::before { content: ""; flex: none; width: 14px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.p4-demo.je-ceka .p4-d-izbor li.je-izabran { background: #fff; border-color: var(--line-2); color: var(--ink); box-shadow: none; }
+.p4-demo.je-ceka .p4-d-izbor li.je-izabran::before { width: 0; }
+.p4-demo.je-uziv .p4-d-izbor li.je-izabran { animation: p4-rk-bira 0.5s var(--ease) 1.1s both; }
+.p4-demo.je-uziv .p4-d-izbor li.je-izabran::before { animation: p4-rk-cek 0.4s var(--ease) 1.35s both; }
+@keyframes p4-rk-bira { from { background: #fff; border-color: var(--line-2); color: var(--ink); transform: scale(1); } 60% { transform: scale(1.05); } to { background: var(--signal-dark); border-color: var(--signal-dark); color: #fff; transform: scale(1); } }
+@keyframes p4-rk-cek { from { width: 0; opacity: 0; } to { width: 14px; opacity: 1; } }
 @media (max-width: 960px) {
   .p4-deli-mreza { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 40px 32px; }
+  .p4-deli-mreza.je-obrnuto { grid-template-columns: minmax(0, 1fr); }
+  .p4-deli-mreza.je-obrnuto .p4-deli-prikaz { order: 0; }
 }
 @media (max-width: 640px) {
   .p4-deli-mreza { gap: 28px; padding: 28px 18px; border-radius: 20px; }
