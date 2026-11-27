@@ -88,7 +88,7 @@
   /* ─────────────────────────────  2. BROJAČI  ───────────────────────────── */
 
   /** @param {number} n */
-  const sTackama = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const sTackama = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, document.documentElement.lang === "en" ? "," : ".");
 
   function brojaci() {
     if (manjePokreta) return;
@@ -613,7 +613,7 @@
     const brEl = document.createElement("span");
     brEl.className = "p4-k-ekran-br";
     const naziv = document.createElement("b");
-    glava.append(tackice, "TopOMS · demo prikaz ", brEl, naziv);
+    glava.append(tackice, document.documentElement.lang === "en" ? "TopOMS · demo view " : "TopOMS · demo prikaz ", brEl, naziv);
     const telo = document.createElement("div");
     telo.className = "p4-k-ekran-telo";
     const ekrani = stavke.map((li) => {

@@ -801,7 +801,7 @@ test("engleske strane imaju lang=en, jedan H1, SEO naslov i opis, canonical i hr
     assert.match(html, /<meta name="viewport"[^>]*>\s*<script>\(function\(\)\{var p=location\.pathname;/, `${file}: head redirect`);
     assert.doesNotMatch(html, /href="(?!https?:)[^"]*\.html/, `${file}: .html link`);
     for (const script of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
-    for (const match of html.matchAll(/(?:href|src)="(?!https?:|mailto:|data:|tel:|#)([^"]+)"/g)) {
+    for (const match of html.matchAll(/(?:href|src)="(?!https?:|mailto:|data:|tel:|viber:|#)([^"]+)"/g)) {
       const href = match[1];
       assert.match(href, /^\//, `${file}: ${href} must be root-relative`);
       const url = new URL(href, "https://fulfilment.rs/");

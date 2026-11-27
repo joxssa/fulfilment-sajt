@@ -74,21 +74,39 @@
   /* ──────────────────────────  2. PAKOVANJE ZAHTEVA  ────────────────────────── */
 
   /** Redosled i natpisi papirića — prikazuje se najviše 5 popunjenih polja. */
-  const POLJA = [
-    ["brend", "Brend"],
-    ["proizvod", "Proizvod"],
-    ["paketi", "Paketa mesečno"],
-    ["ime", "Kontakt"],
-    ["telefon", "Telefon"],
-    ["email", "Email"],
-    ["sajt", "Sajt"],
-  ];
+  /** engleski sajt (/en/) dobija iste natpise na engleskom (Lazar 27.11: „isti sajt na engleskom“) */
+  const EN = document.documentElement.lang === "en";
+  const POLJA = EN
+    ? [
+        ["brend", "Brand"],
+        ["proizvod", "Product"],
+        ["paketi", "Parcels per month"],
+        ["ime", "Contact"],
+        ["telefon", "Phone"],
+        ["email", "Email"],
+        ["sajt", "Website"],
+      ]
+    : [
+        ["brend", "Brend"],
+        ["proizvod", "Proizvod"],
+        ["paketi", "Paketa mesečno"],
+        ["ime", "Kontakt"],
+        ["telefon", "Telefon"],
+        ["email", "Email"],
+        ["sajt", "Sajt"],
+      ];
 
-  const KORACI = [
-    { faza: "pakuje", posle: 0, tekst: "Pakujemo vaš zahtev…", pod: "Vaši podaci ulaze u paket." },
-    { faza: "lepi", posle: 1050, tekst: "Zatvaramo kutiju.", pod: "Ništa ne ispada usput." },
-    { faza: "nalepnica", posle: 1420, tekst: "Lepimo nalepnicu.", pod: "Ide na ime vašeg brenda." },
-  ];
+  const KORACI = EN
+    ? [
+        { faza: "pakuje", posle: 0, tekst: "Packing your request…", pod: "Your details go into the parcel." },
+        { faza: "lepi", posle: 1050, tekst: "Closing the box.", pod: "Nothing falls out on the way." },
+        { faza: "nalepnica", posle: 1420, tekst: "Adding the label.", pod: "It goes out in your brand's name." },
+      ]
+    : [
+        { faza: "pakuje", posle: 0, tekst: "Pakujemo vaš zahtev…", pod: "Vaši podaci ulaze u paket." },
+        { faza: "lepi", posle: 1050, tekst: "Zatvaramo kutiju.", pod: "Ništa ne ispada usput." },
+        { faza: "nalepnica", posle: 1420, tekst: "Lepimo nalepnicu.", pod: "Ide na ime vašeg brenda." },
+      ];
   /** blago pomeranje papirića levo-desno da se ne slažu jedan preko drugog */
   const POMAK = [-16, 14, -9, 18, -5];
 
@@ -149,9 +167,9 @@
     const nalepnica = document.createElement("div");
     nalepnica.className = "pakovanje-nalepnica";
     const nazivMale = document.createElement("span");
-    nazivMale.textContent = "POŠILJALAC";
+    nazivMale.textContent = EN ? "SENDER" : "POŠILJALAC";
     const nazivBrenda = document.createElement("strong");
-    nazivBrenda.textContent = bez(podaci.brend) || "Vaš brend";
+    nazivBrenda.textContent = bez(podaci.brend) || (EN ? "Your brand" : "Vaš brend");
     const barkod = document.createElement("div");
     barkod.className = "pakovanje-barkod";
     // širine crtica su stalne (bez slučajnih brojeva) da izgled bude isti svaki put
@@ -216,7 +234,7 @@
     return new Promise((resolve) => {
       window.setTimeout(() => {
         el.setAttribute("data-faza", "salje");
-        status(el, "Poslato.", "Otvaramo potvrdu…");
+        status(el, EN ? "Sent." : "Poslato.", EN ? "Opening confirmation…" : "Otvaramo potvrdu…");
         window.setTimeout(resolve, 820);
       }, ostalo);
     });
