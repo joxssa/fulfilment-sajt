@@ -1,10 +1,11 @@
-/* PAKUM — naslovna v5 (27.11.2026, Lazar: „animacije kao ShipMonk i Flow, naše boje“)
-   1) živa mapa: paketi kreću iz Niša ka gradovima širom Srbije, kartica porudžbine se menja
+/* PAKUM — naslovna v6 (27.11.2026, Lazar: „da se mapa pomera kao na ShipMonk-u, šaljemo i u BiH, sredi ceo sajt na dole, ubaci demo prikaze TopOMS-a“)
+   1) živa mapa Srbije i BiH: tačke se razmiču pod mišem i prstom pa se vraćaju, talasi kreću iz Niša,
+      paketi lete ka gradovima, klik na grad šalje paket baš tamo
    2) brojevi se odbrojavaju kad dođu na ekran
    3) kartice ulaze redom pri skrolu
-   4) paket putuje kroz korake „Kako radimo“ i pali svaki korak
-   Bez biblioteka. „Manje pokreta“ → ništa se ne kreće (mapa pokazuje nekoliko mirnih ruta).
-   Sadržaj se nikad ne krije bez JS-a: klase i dodatni elementi nastaju samo ovde. */
+   4) „Kako radimo“: paket ide niz liniju koraka, a desno se menja demo ekran TopOMS-a
+   5) demo prikazi TopOMS-a „ožive“ kad uđu u ekran
+   Bez biblioteka. „Manje pokreta“ → ništa se ne kreće. Bez JS-a sve je vidljivo i u konačnom stanju. */
 (() => {
   "use strict";
 
@@ -16,6 +17,8 @@
 
   /** @param {number} p */
   const glatko = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  /** @param {number} n */
+  const dve = (n) => (n < 10 ? "0" : "") + n;
 
   /**
    * @param {Element} el
@@ -41,7 +44,7 @@
     ".p4-brend-mreza",
     ".p4-usluge-lista",
     ".p4-mozaik",
-    ".p4-koraci",
+    ".p4-sema-kol",
     ".feature-grid",
     ".p4-razlozi",
     ".p4-koraci-uspravno",
@@ -70,6 +73,8 @@
       document.querySelectorAll(sel).forEach((grupa) => {
         Array.from(grupa.children).forEach((el, i) => {
           if (!(el instanceof HTMLElement) || el.getAttribute("aria-hidden") === "true") return;
+          // kartice koje već otkriva animacije.js (an-stavka, an-logo…) ne diramo: naše čišćenje bi im skinulo an-vidi
+          if (/(^|\s)an-/.test(el.className)) return;
           // ono što je već na ekranu se ne krije (bez treptanja pri učitavanju)
           if (el.getBoundingClientRect().top < visina) return;
           el.classList.add("an-ulaz");
@@ -115,7 +120,7 @@
     });
   }
 
-  /* ─────────────────────────────  3. MAPA: PAKETI IZ NIŠA  ───────────────────────────── */
+  /* ─────────────────────────────  3. MAPA  ───────────────────────────── */
 
   /**
    * @param {string} oznaka
@@ -129,14 +134,253 @@
     return el;
   }
 
+  /** @param {Element} put */
+  const tackeIzPutanje = (put) =>
+    (put.getAttribute("d") || "")
+      .split("M")
+      .slice(1)
+      .map((s) => s.replace(/v0\s*$/, "").trim().split(" ").map(Number));
+
+  /**
+   * Platno sa tačkama (kao ShipMonk): tačke beže od miša/prsta i vraćaju se na mesto, talasi ih guraju.
+   * @param {Element} omot
+   * @param {SVGSVGElement} svg
+   * @param {(x: number, y: number) => void} naKlik
+   */
+  function tackePlatno(omot, svg, naKlik) {
+    const putanje = Array.from(svg.querySelectorAll(".p4-mapa-tacke"));
+    const vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+    if (putanje.length === 0 || vb.length !== 4 || !(omot instanceof HTMLElement)) return null;
+    const platno = document.createElement("canvas");
+    platno.setAttribute("aria-hidden", "true");
+    const ctx = platno.getContext("2d");
+    if (!ctx) return null;
+    omot.insertBefore(platno, svg);
+
+    /** @type {{bx: number, by: number, ox: number, oy: number, vx: number, vy: number, bih: boolean}[]} */
+    const tacke = [];
+    putanje.forEach((p) => {
+      const bih = p.classList.contains("je-bih");
+      tackeIzPutanje(p).forEach(([x, y]) => tacke.push({ bx: x, by: y, ox: 0, oy: 0, vx: 0, vy: 0, bih }));
+    });
+
+    const R = 44;
+    const SNAGA = 2.4;
+    const OPRUGA = 0.055;
+    const TRENJE = 0.84;
+    const BRZINA = 0.17;
+    const TRAKA = 11;
+    const ZIVOT = 1500;
+    const POL = 1.65;
+    const NIVOI = 4;
+
+    let s = 1;
+    let dpr = 1;
+    const mis = { x: 0, y: 0, ima: false };
+    /** @type {{x: number, y: number, t0: number, jac: number}[]} */
+    let talasi = [];
+    let radi = false;
+    let vidljivo = true;
+    let raf = 0;
+    let poslednje = 0;
+    let pustiDodir = 0;
+
+    function velicina() {
+      const w = omot.clientWidth;
+      const h = omot.clientHeight;
+      if (!w || !h) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      platno.width = Math.round(w * dpr);
+      platno.height = Math.round(h * dpr);
+      s = w / vb[2];
+      crtaj();
+    }
+
+    function crtaj() {
+      if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, platno.width, platno.height);
+      const k = dpr * s;
+      ctx.setTransform(k, 0, 0, k, -vb[0] * k, -vb[1] * k);
+      /** @type {{x: number, y: number}[][]} */
+      const kante = Array.from({ length: NIVOI }, () => []);
+      const mirneSrb = [];
+      const mirneBih = [];
+      for (const t of tacke) {
+        const x = t.bx + t.ox;
+        const y = t.by + t.oy;
+        const pomak = Math.abs(t.ox) + Math.abs(t.oy);
+        if (pomak < 2.2) (t.bih ? mirneBih : mirneSrb).push({ x, y });
+        else kante[Math.min(NIVOI - 1, Math.floor(((pomak - 2.2) / 9) * NIVOI))].push({ x, y });
+      }
+      /**
+       * @param {{x: number, y: number}[]} lista
+       * @param {string} boja
+       * @param {number} r
+       */
+      const tuf = (lista, boja, r) => {
+        if (!lista.length) return;
+        ctx.fillStyle = boja;
+        ctx.beginPath();
+        for (const t of lista) {
+          ctx.moveTo(t.x + r, t.y);
+          ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      };
+      tuf(mirneSrb, "rgba(255,255,255,0.22)", POL);
+      tuf(mirneBih, "rgba(255,255,255,0.15)", POL);
+      kante.forEach((lista, i) => {
+        const t = (i + 1) / NIVOI;
+        tuf(lista, `rgba(253,105,4,${(0.3 + 0.62 * t).toFixed(2)})`, POL + 0.55 * t);
+      });
+    }
+
+    /** @param {number} sada */
+    function okvir(sada) {
+      if (!radi) return;
+      const dt = Math.min(2.5, (sada - (poslednje || sada - 16.7)) / 16.7);
+      poslednje = sada;
+      talasi = talasi.filter((t) => sada - t.t0 < ZIVOT);
+      let kretanje = 0;
+      const R2 = R * R;
+      for (const t of tacke) {
+        const x = t.bx + t.ox;
+        const y = t.by + t.oy;
+        if (mis.ima) {
+          const dx = x - mis.x;
+          const dy = y - mis.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const d = Math.sqrt(d2) || 0.01;
+            const f = (1 - d / R) * SNAGA * dt;
+            t.vx += (dx / d) * f;
+            t.vy += (dy / d) * f;
+          }
+        }
+        for (const w of talasi) {
+          const dx = t.bx - w.x;
+          const dy = t.by - w.y;
+          const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+          const r = (sada - w.t0) * BRZINA;
+          const u = Math.abs(d - r);
+          if (u < TRAKA) {
+            const f = (1 - u / TRAKA) * w.jac * (1 - (sada - w.t0) / ZIVOT) * dt;
+            t.vx += (dx / d) * f;
+            t.vy += (dy / d) * f;
+          }
+        }
+        t.vx += -t.ox * OPRUGA * dt;
+        t.vy += -t.oy * OPRUGA * dt;
+        const tr = Math.pow(TRENJE, dt);
+        t.vx *= tr;
+        t.vy *= tr;
+        t.ox += t.vx * dt;
+        t.oy += t.vy * dt;
+        kretanje += Math.abs(t.vx) + Math.abs(t.vy) + Math.abs(t.ox) * 0.05 + Math.abs(t.oy) * 0.05;
+      }
+      crtaj();
+      if (!mis.ima && !talasi.length && kretanje < 0.4) {
+        // sve se smirilo: vrati tačke tačno na mesto i spavaj do sledećeg događaja
+        for (const t of tacke) t.ox = t.oy = t.vx = t.vy = 0;
+        crtaj();
+        radi = false;
+        return;
+      }
+      raf = requestAnimationFrame(okvir);
+    }
+
+    function budi() {
+      if (radi || !vidljivo) return;
+      radi = true;
+      poslednje = 0;
+      raf = requestAnimationFrame(okvir);
+    }
+
+    /**
+     * @param {number} cx
+     * @param {number} cy
+     */
+    const uMapu = (cx, cy) => {
+      const r = omot.getBoundingClientRect();
+      return { x: (cx - r.left) / s + vb[0], y: (cy - r.top) / s + vb[1] };
+    };
+
+    omot.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const p = uMapu(e.clientX, e.clientY);
+      mis.x = p.x;
+      mis.y = p.y;
+      mis.ima = true;
+      budi();
+    });
+    omot.addEventListener("pointerleave", () => {
+      mis.ima = false;
+    });
+    omot.addEventListener("pointerdown", (e) => {
+      const p = uMapu(e.clientX, e.clientY);
+      talasi.push({ x: p.x, y: p.y, t0: performance.now(), jac: 1.1 });
+      naKlik(p.x, p.y);
+      budi();
+    });
+    /** @param {TouchEvent} e */
+    const dodir = (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const p = uMapu(t.clientX, t.clientY);
+      mis.x = p.x;
+      mis.y = p.y;
+      mis.ima = true;
+      clearTimeout(pustiDodir);
+      budi();
+    };
+    omot.addEventListener("touchstart", dodir, { passive: true });
+    omot.addEventListener("touchmove", dodir, { passive: true });
+    omot.addEventListener(
+      "touchend",
+      () => {
+        clearTimeout(pustiDodir);
+        pustiDodir = window.setTimeout(() => {
+          mis.ima = false;
+        }, 450);
+      },
+      { passive: true },
+    );
+
+    if (typeof ResizeObserver === "function") new ResizeObserver(velicina).observe(omot);
+    else window.addEventListener("resize", velicina);
+    velicina();
+
+    return {
+      /**
+       * @param {number} x
+       * @param {number} y
+       * @param {number} jac
+       */
+      talas(x, y, jac) {
+        talasi.push({ x, y, t0: performance.now(), jac });
+        budi();
+      },
+      /** @param {boolean} v */
+      vidi(v) {
+        vidljivo = v;
+        if (!v && radi) {
+          radi = false;
+          cancelAnimationFrame(raf);
+        } else if (v) budi();
+      },
+    };
+  }
+
   function mapa() {
     const svg = document.querySelector(".p4-mapa-svg");
-    if (!svg) return;
-    const tacke = svg.querySelector(".p4-mapa-tacke");
+    const figura = document.querySelector(".p4-mapa");
+    const omot = document.querySelector(".p4-mapa-platno");
+    if (!(svg instanceof SVGSVGElement) || !figura || !omot) return;
     const rute = svg.querySelector(".p4-mapa-rute");
     const iskre = svg.querySelector(".p4-mapa-iskre");
     const hub = svg.querySelector(".p4-hub");
-    if (!tacke || !rute || !iskre || !hub) return;
+    if (!rute || !iskre || !hub) return;
     const hx = Number(hub.getAttribute("cx"));
     const hy = Number(hub.getAttribute("cy"));
     const gradovi = Array.from(svg.querySelectorAll(".p4-grad")).map((el) => ({
@@ -172,10 +416,7 @@
       return;
     }
 
-    const sveTacke = (tacke.getAttribute("d") || "")
-      .split("M")
-      .slice(1)
-      .map((s) => s.replace(/v0\s*$/, "").trim().split(" ").map(Number));
+    const sveTacke = Array.from(svg.querySelectorAll(".p4-mapa-tacke")).flatMap(tackeIzPutanje);
 
     const kartica = document.querySelector(".p4-mapa-kartica");
     const kGrad = kartica ? kartica.querySelector('[data-mk="grad"]') : null;
@@ -195,10 +436,16 @@
     let radi = false;
     let raf = 0;
 
-    /** @param {number} sada */
-    function posalji(sada) {
-      let i = Math.floor(Math.random() * gradovi.length);
-      if (i === poslednji) i = (i + 1) % gradovi.length;
+    /**
+     * @param {number} sada
+     * @param {number} [cilj] indeks grada (klik na mapu)
+     */
+    function posalji(sada, cilj) {
+      let i = cilj;
+      if (i === undefined) {
+        i = Math.floor(Math.random() * gradovi.length);
+        if (i === poslednji) i = (i + 1) % gradovi.length;
+      }
       poslednji = i;
       const g = gradovi[i];
       const put = /** @type {SVGPathElement} */ (svgEl("path", { class: "p4-ruta", d: luk(g) }, rute));
@@ -208,6 +455,7 @@
       const sjaj = svgEl("circle", { class: "p4-paket-sjaj", r: 6.5, cx: hx, cy: hy }, rute);
       const glava = svgEl("circle", { class: "p4-paket", r: 2.4, cx: hx, cy: hy }, rute);
       leti.push({ put, sjaj, glava, duz, t0: sada, traje: 1000 + duz * 5, g });
+      if (platno) platno.talas(hx, hy, cilj === undefined ? 0.2 : 0.9);
     }
 
     /**
@@ -226,6 +474,7 @@
       }).onfinish = () => talas.remove();
       f.put.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 300, fill: "forwards" }).onfinish =
         () => f.put.remove();
+      if (platno) platno.talas(f.g.x, f.g.y, 0.16);
       if (kartica instanceof HTMLElement && kGrad && kBroj && sada - karticaPromenjena > 2600) {
         karticaPromenjena = sada;
         broj += 1 + Math.floor(Math.random() * 6);
@@ -278,6 +527,27 @@
       raf = requestAnimationFrame(okvir);
     }
 
+    // klik ili dodir blizu grada → paket ide baš tamo
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    const naKlik = (x, y) => {
+      if (!radi) return;
+      let naj = -1;
+      let najD = 30;
+      gradovi.forEach((g, i) => {
+        const d = Math.hypot(g.x - x, g.y - y);
+        if (d < najD) {
+          najD = d;
+          naj = i;
+        }
+      });
+      if (naj >= 0) posalji(performance.now(), naj);
+    };
+    const platno = tackePlatno(omot, svg, naKlik);
+    if (platno) figura.classList.add("ima-platno");
+
     function kreni() {
       if (radi) return;
       radi = true;
@@ -297,7 +567,12 @@
     }
 
     let naEkranu = false;
-    const odluci = () => (naEkranu && !document.hidden ? kreni() : stani());
+    const odluci = () => {
+      const sme = naEkranu && !document.hidden;
+      if (platno) platno.vidi(sme);
+      if (sme) kreni();
+      else stani();
+    };
     prati(
       svg,
       (vidi) => {
@@ -309,106 +584,148 @@
     document.addEventListener("visibilitychange", odluci);
   }
 
-  /* ─────────────────────────────  4. PAKET KROZ KORAKE  ───────────────────────────── */
+  /* ─────────────────────────────  4. PUT PORUDŽBINE: KORACI + EKRAN TopOMS-a  ───────────────────────────── */
 
-  function koraci() {
-    const lista = document.querySelector(".p4-koraci");
-    if (!(lista instanceof HTMLElement) || manjePokreta) return;
+  /** @param {Element} d */
+  function uzivi(d) {
+    if (manjePokreta) return;
+    d.classList.remove("je-ceka", "je-uziv");
+    void (/** @type {HTMLElement} */ (d).offsetWidth);
+    d.classList.add("je-uziv");
+  }
+
+  function putPorudzbine() {
+    const put = document.querySelector(".p4-put");
+    const lista = put ? put.querySelector(".p4-koraci") : null;
+    if (!(put instanceof HTMLElement) || !(lista instanceof HTMLElement)) return;
     const stavke = Array.from(lista.querySelectorAll(":scope > li"));
     if (stavke.length < 2) return;
-    const paket = document.createElement("span");
-    paket.className = "p4-k-paket";
-    paket.setAttribute("aria-hidden", "true");
-    paket.style.opacity = "0";
-    lista.prepend(paket);
 
-    const PUT = 850;
-    const STOJI = 750;
-    const KRAJ = 600;
-    const ciklus = stavke.length * STOJI + (stavke.length - 1) * PUT + KRAJ;
-    /** @type {{x: number, y: number}[]} */
-    let tacke = [];
-    let t0 = 0;
-    let radi = false;
-    let raf = 0;
-    let aktivan = -2;
+    // ekran desno (na širem ekranu): kopije demo prikaza iz koraka, vidi se jedan po jedan
+    const ekran = document.createElement("div");
+    ekran.className = "p4-k-ekran";
+    ekran.setAttribute("aria-hidden", "true");
+    const glava = document.createElement("p");
+    glava.className = "p4-k-ekran-glava";
+    const tackice = document.createElement("span");
+    tackice.className = "p4-k-tackice";
+    tackice.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+    const brEl = document.createElement("span");
+    brEl.className = "p4-k-ekran-br";
+    const naziv = document.createElement("b");
+    glava.append(tackice, "TopOMS · demo prikaz ", brEl, naziv);
+    const telo = document.createElement("div");
+    telo.className = "p4-k-ekran-telo";
+    const ekrani = stavke.map((li) => {
+      const d = li.querySelector(".p4-k-demo");
+      if (!d) return null;
+      const k = /** @type {Element} */ (d.cloneNode(true));
+      k.classList.remove("p4-k-demo");
+      k.classList.add("p4-e-demo");
+      telo.appendChild(k);
+      return k;
+    });
+    ekran.append(glava, telo);
+    put.appendChild(ekran);
+    put.classList.add("je-ziv");
+    const imena = stavke.map((li) => {
+      const s = li.querySelector(".p4-k-tekst strong");
+      return s ? s.textContent || "" : "";
+    });
 
-    const izmeri = () => {
-      const r0 = lista.getBoundingClientRect();
-      tacke = stavke.map((li) => {
-        const r = (li.querySelector(".p4-k-br") || li).getBoundingClientRect();
-        return { x: r.left - r0.left + r.width / 2, y: r.top - r0.top + r.height / 2 };
-      });
-    };
-
-    /** @param {number} i */
-    const upali = (i) => {
-      if (i === aktivan) return;
-      aktivan = i;
-      stavke.forEach((li, k) => li.classList.toggle("je-aktivan", k === i));
-    };
-
-    /** @param {number} sada */
-    function okvir(sada) {
-      if (!radi) return;
-      if (!t0 || sada - t0 >= ciklus) {
-        t0 = sada;
-        izmeri();
-      }
-      let ost = sada - t0;
-      let x = tacke[0].x;
-      let y = tacke[0].y;
-      let vid = 1;
-      let i = -1;
-      for (let k = 0; k < tacke.length; k++) {
-        x = tacke[k].x;
-        y = tacke[k].y;
-        if (ost < STOJI) {
-          i = k;
-          break;
-        }
-        ost -= STOJI;
-        if (k === tacke.length - 1) {
-          vid = Math.max(0, 1 - ost / KRAJ);
-          break;
-        }
-        if (ost < PUT) {
-          const e = glatko(ost / PUT);
-          x += (tacke[k + 1].x - x) * e;
-          y += (tacke[k + 1].y - y) * e;
-          break;
-        }
-        ost -= PUT;
-      }
-      paket.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      paket.style.opacity = String(vid);
-      upali(i);
-      raf = requestAnimationFrame(okvir);
+    /** @type {HTMLElement | null} */
+    let paket = null;
+    if (!manjePokreta) {
+      paket = document.createElement("span");
+      paket.className = "p4-k-paket";
+      paket.setAttribute("aria-hidden", "true");
+      lista.prepend(paket);
     }
 
+    let aktivan = -1;
+    /** @param {number} i */
+    const postavi = (i) => {
+      if (i === aktivan) return;
+      aktivan = i;
+      stavke.forEach((li, k) => {
+        li.classList.toggle("je-aktivan", k === i);
+        li.classList.toggle("je-dostignut", k <= i);
+      });
+      ekrani.forEach((e, k) => {
+        if (e) e.classList.toggle("je-prikazan", k === i);
+      });
+      naziv.textContent = imena[i];
+      brEl.textContent = `${dve(i + 1)} / ${dve(stavke.length)}`;
+      const e = ekrani[i];
+      if (e && ekran.offsetParent !== null) uzivi(e);
+    };
+
+    let ceka = false;
+    const izracunaj = () => {
+      ceka = false;
+      const fokus = (window.innerHeight || 800) * 0.45;
+      const r0 = lista.getBoundingClientRect();
+      const centri = stavke.map((li) => {
+        const b = li.querySelector(".p4-k-br") || li;
+        const r = b.getBoundingClientRect();
+        return r.top + r.height / 2 - r0.top;
+      });
+      const prvi = centri[0];
+      const posl = centri[centri.length - 1];
+      const y = Math.max(prvi, Math.min(posl, fokus - r0.top));
+      let i = 0;
+      centri.forEach((c, k) => {
+        if (y >= c - 1) i = k;
+      });
+      lista.style.setProperty("--napredak", `${(y - prvi).toFixed(1)}px`);
+      if (paket) paket.style.transform = `translate(23px, ${y.toFixed(1)}px)`;
+      postavi(i);
+    };
+    const zakazi = () => {
+      if (ceka) return;
+      ceka = true;
+      requestAnimationFrame(izracunaj);
+    };
+    window.addEventListener("scroll", zakazi, { passive: true });
+    window.addEventListener("resize", zakazi);
+    izracunaj();
+    // ekran desno: prvi prikaz oživi kad sekcija dođe na ekran
     prati(
-      lista,
+      ekran,
       (vidi) => {
-        if (vidi && !radi) {
-          radi = true;
-          t0 = 0;
-          raf = requestAnimationFrame(okvir);
-        } else if (!vidi && radi) {
-          radi = false;
-          cancelAnimationFrame(raf);
-          upali(-1);
-          paket.style.opacity = "0";
-        }
+        const e = ekrani[aktivan];
+        if (vidi && e) uzivi(e);
       },
-      { threshold: 0.25 },
+      { threshold: 0.4 },
     );
+  }
+
+  /* ─────────────────────────────  5. DEMO PRIKAZI OŽIVE  ───────────────────────────── */
+
+  function demoPrikazi() {
+    if (manjePokreta || !imaIO) return;
+    const io = new IntersectionObserver(
+      (unosi) => {
+        unosi.forEach((u) => {
+          if (!u.isIntersecting) return;
+          io.unobserve(u.target);
+          uzivi(u.target);
+        });
+      },
+      { threshold: 0.35 },
+    );
+    document.querySelectorAll(".p4-demo:not(.p4-e-demo)").forEach((d) => {
+      d.classList.add("je-ceka");
+      io.observe(d);
+    });
   }
 
   const pokreni = () => {
     otkrivanje();
+    putPorudzbine();
+    demoPrikazi();
     brojaci();
     mapa();
-    koraci();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pokreni);
   else pokreni();
