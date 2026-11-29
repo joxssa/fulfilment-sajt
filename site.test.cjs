@@ -537,6 +537,25 @@ test("double submission, invalid input and honeypot do not create duplicate or u
   await pending;
 });
 
+test("blokiran broj (Zlatni ključ, 30.11) ne šalje ništa ni na jednu formu i ne vodi na /hvala/ (nema Meta Lead)", async () => {
+  for (const broj of ["066240212", "+381 66 240 212", "066/240-212", "0038166240212", "069240212"]) {
+    const h = harness(async () => ({ ok: true }));
+    h.fields.telefon.value = broj;
+    await h.send();
+    h.fields["p-telefon"].value = broj;
+    await h.sendPartner();
+    h.fields["q-telefon"].value = broj;
+    await h.sendPonuda();
+    assert.equal(h.calls.length, 0, `${broj}: ne sme da ode nijedan zahtev`);
+    assert.deepEqual(h.navigations, [], `${broj}: bez /hvala/`);
+    assert.match(h.status.textContent, /već primili/);
+  }
+  const ok = harness(async () => ({ ok: true }));
+  ok.fields.telefon.value = "066240213";
+  await ok.send();
+  assert.equal(ok.calls.length, 2, "susedni broj prolazi normalno");
+});
+
 test("mobile menu announces state and Escape returns keyboard focus to its trigger", () => {
   const h = harness(() => {
     throw new Error("Unexpected network call");

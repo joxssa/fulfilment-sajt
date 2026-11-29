@@ -55,6 +55,18 @@
   // Obe forme (zahtev za ponudu i partnerska prijava) idu istim kanalom:
   // sus.rs → Slack #asistent, plus kopija u BizOMS (Fulfilment › Prijave sa sajta).
   const PRIMARY_URL = "https://sus.rs/api/pakum/prijava";
+
+  // Brojevi sa kojih se prijava ne šalje (samo cifre, domaći oblik 06…). 30.11.2026: „Zlatni ključ"
+  // (066240212 + jednom 069240212 greškom u kucanju).
+  const BLOKIRANI_TELEFONI = ["066240212", "069240212"];
+  /** @param {string} broj */
+  const blokiranTelefon = (broj) => {
+    let cifre = String(broj || "").replace(/\D/g, "");
+    if (cifre.startsWith("00381")) cifre = "0" + cifre.slice(5);
+    else if (cifre.startsWith("381")) cifre = "0" + cifre.slice(3);
+    else if (cifre.length && !cifre.startsWith("0")) cifre = "0" + cifre;
+    return BLOKIRANI_TELEFONI.includes(cifre);
+  };
   const BIZOMS_LEAD_URL = "https://bizdb.46.224.193.209.sslip.io/functions/v1/pakum-lead";
 
   // ---- Izvor prijave (Lazar 23.09.2026) ----
@@ -283,6 +295,15 @@
       };
       const { data, subject, lines } = spec.build(value);
       if (data.web) return;
+      // Blokirani brojevi (Lazar 30.11.2026: „stavi da ne može više taj broj"): ista osoba je poslala
+      // 15 prijava misleći da poručuje robu. Ništa se ne šalje (ni sus.rs, ni BizOMS, ni Meta Lead),
+      // posetilac samo vidi da je prijava primljena.
+      if (blokiranTelefon(data.telefon)) {
+        status.textContent = "Vašu prijavu smo već primili. Javićemo Vam se.";
+        submit.disabled = true;
+        submit.textContent = "Prijava je primljena";
+        return;
+      }
       // Forma sa engleskog sajta (data-lang="en"): u Slacku se vidi „EN:" na početku.
       if (form.dataset && form.dataset.lang === "en" && data.brend) data.brend = `EN: ${data.brend}`;
       submit.disabled = true;
