@@ -228,17 +228,17 @@ function harness(fetchHandler, location = {}, okruzenje = {}) {
   drop.querySelector = () => dropButton;
   const fields = {};
   const data = {
-    brend: "  Čarobni brend  ",
-    sajt: " https://carobni.rs ",
-    proizvod: "Kozmetika",
-    paketi: "501 – 1.000",
-    interes: "Fulfilment (slanje paketa)",
-    firma: "Primer d.o.o.",
-    pib: "123456789",
-    ime: "Željko Test",
+    ime: "  Čarobni brend d.o.o.  ",
     telefon: "0600000000",
     email: "qa@example.test",
-    poruka: "Posebna ambalaža\nDrugi red",
+    proizvod: "Kozmetika",
+    paketi: "501 – 1.000",
+    sku: "25",
+    komada: "2.000",
+    dimenzije: "30 × 20 × 10 cm",
+    tezina: "0,5",
+    vrednost: "2.500.",
+    sajt: " https://carobni.rs ",
     web: "",
     "p-naziv": " Moj blog ",
     "p-link": "https://mojblog.rs",
@@ -396,18 +396,20 @@ test("successful lead uses the existing endpoint and field contract, then confir
   assert.equal(h.calls[0].url, "https://sus.rs/api/pakum/prijava");
   assert.equal(h.calls[0].options.method, "POST");
   assert.equal(h.calls[0].options.headers["Content-Type"], "application/json");
+  // Lazar 30.11.2026: pet polja + dodatni podaci u napomeni; ključevi ka sus.rs i BizOMS ostaju isti.
   assert.deepEqual(JSON.parse(h.calls[0].options.body), {
-    brend: "Čarobni brend",
+    brend: "",
     sajt: "https://carobni.rs",
     proizvod: "Kozmetika",
     paketi: "501 – 1.000",
-    interes: "Fulfilment (slanje paketa)",
-    firma: "Primer d.o.o.",
-    pib: "123456789",
-    ime: "Željko Test",
+    interes: "",
+    firma: "Čarobni brend d.o.o.",
+    pib: "",
+    ime: "Čarobni brend d.o.o.",
     telefon: "0600000000",
     email: "qa@example.test",
-    poruka: "Posebna ambalaža\nDrugi red",
+    poruka:
+      "Broj različitih proizvoda (SKU): 25. Ukupan broj komada za skladištenje: 2.000. Okvirne dimenzije: 30 × 20 × 10 cm. Prosečna težina (kg): 0,5. Prosečna vrednost (RSD): 2.500.",
     web: "",
   });
   assert.equal(h.calls[1].url, BIZOMS_LEAD_URL);
@@ -510,12 +512,12 @@ for (const failure of ["http", "network", "timeout"])
     const mail = new URL(h.fallback.href);
     assert.equal(mail.protocol, "mailto:");
     assert.equal(mail.pathname, "info@pakum.rs");
-    assert.equal(mail.searchParams.get("subject"), "Ponuda — Čarobni brend");
+    assert.equal(mail.searchParams.get("subject"), "Ponuda — Čarobni brend d.o.o.");
     assert.match(
       mail.searchParams.get("body"),
-      /Napomena: Posebna ambalaža\nDrugi red/,
+      /Ime i prezime \/ firma: Čarobni brend d\.o\.o\.\n[\s\S]*Vrsta robe: Kozmetika\n[\s\S]*Dodatni podaci: Broj različitih proizvoda \(SKU\): 25\./,
     );
-    assert.equal(h.fields.brend.value, "  Čarobni brend  ");
+    assert.equal(h.fields.ime.value, "  Čarobni brend d.o.o.  ");
     assert.deepEqual(h.cleared, [1]);
   });
 
@@ -556,14 +558,15 @@ test("blokiran broj (Zlatni ključ, 30.11) ne šalje ništa ni na jednu formu i 
   assert.equal(ok.calls.length, 2, "susedni broj prolazi normalno");
 });
 
-// Lazar 30.11.2026: „daj na pakum da popune i ime brenda, i sajt". Kupci su upisivali ime i adresu umesto firme.
-test("brend i sajt su obavezni na formi naslovne (sr, en) i u upitniku; sajt prima adresu ili @profil, ne obične reči", () => {
+// Lazar 30.11.2026 u 01h: „daj na pakum da popune i ime brenda, i sajt"; isto jutro: „nemoj da link bude
+// obavezan, evo ti forma: Ime i prezime/Naziv firme, Broj telefona, Email adresa, Vrsta robe koja se šalje,
+// Okvirno broj paketa … Dodatni podaci mogu da budu slika gore" (SKU, komadi, dimenzije, težina, vrednost).
+test("sajt nije obavezan ni na jednoj formi, a kad je upisan prima adresu ili @profil, ne obične reči", () => {
   for (const [file, id] of [["index.html", "sajt"], ["en/index.html", "sajt"], ["zahtev-za-ponudu.html", "q-sajt"]]) {
     const page = read(file);
-    const brend = id === "sajt" ? "brend" : "q-brend";
-    assert.match(page, new RegExp(`<input id="${brend}"[^>]*\\brequired\\b`), `${file}: brend obavezan`);
     const polje = page.match(new RegExp(`<input id="${id}"[^>]*>`))[0];
-    assert.match(polje, /\brequired\b/, `${file}: sajt obavezan`);
+    assert.doesNotMatch(polje, /\brequired\b/, `${file}: sajt nije obavezan`);
+    assert.doesNotMatch(page.match(new RegExp(`<label for="${id}">[^<]*<`))[0], /\*/, `${file}: bez zvezdice uz sajt`);
     assert.match(polje, /type="text"/, `${file}: bez type=url (ne traži https://)`);
     const obrazac = new RegExp(`^(?:${polje.match(/pattern="([^"]+)"/)[1]})$`, "v");
     for (const dobar of ["zlatnikljuc.rs", "https://www.mojbrend.rs/", "@moj_brend", "instagram.com/mojbrend", " mojbrend.co.rs "])
@@ -571,13 +574,37 @@ test("brend i sajt su obavezni na formi naslovne (sr, en) i u upitniku; sajt pri
     for (const los of ["Zlatni ključ", "nemam", "ne", "@", "selo Gradac bb", "facebook"])
       assert.ok(!obrazac.test(los), `${file}: ne prolazi ${los}`);
   }
-  // Na naslovnoj je sajt među glavnim poljima, ne u „Dodatni podaci".
+  assert.match(read("zahtev-za-ponudu.html"), /<input id="q-brend"[^>]*\brequired\b/, "upitnik: brend i dalje obavezan");
+  // Naslovna (sr, en): pet glavnih polja po Lazarovoj listi, četiri obavezna + obim; sve ostalo u „Dodatni podaci".
   for (const file of ["index.html", "en/index.html"]) {
-    const dodatno = read(file).match(/<details class="p4-dodatno">[\s\S]*?<\/details>/)[0];
-    assert.doesNotMatch(dodatno, /id="sajt"/, `${file}: sajt nije u dodatnim podacima`);
+    const forma = read(file).match(/<form class="formwrap" id="prijava"[\s\S]*?<\/form>/)[0];
+    const [glavna, dodatno] = forma.split('<details class="p4-dodatno">');
+    const id = (deo) => [...deo.matchAll(/<(?:input|select|textarea) id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(id(glavna), ["ime", "telefon", "email", "proizvod", "paketi"], `${file}: glavna polja`);
+    for (const obavezno of ["ime", "telefon", "email", "proizvod"])
+      assert.match(glavna, new RegExp(`<input id="${obavezno}"[^>]*\\brequired\\b`), `${file}: ${obavezno} obavezno`);
+    assert.deepEqual(id(dodatno), ["sku", "komada", "dimenzije", "tezina", "vrednost", "sajt"], `${file}: dodatni podaci`);
+    assert.doesNotMatch(dodatno, /\brequired\b/, `${file}: dodatni podaci nisu obavezni`);
+    assert.doesNotMatch(forma, /id="(brend|firma|pib|interes|poruka)"/, `${file}: stara polja sklonjena`);
   }
-  assert.match(read("index.html"), /Četiri polja, manje od minut/);
-  assert.match(read("en/index.html"), /Four fields, less than a minute/);
+  assert.match(read("index.html"), /<label for="ime">Ime i prezime \/ Naziv firme \*<\/label>/);
+  assert.match(read("index.html"), /<label for="proizvod">Vrsta robe koja se šalje \*<\/label>/);
+  assert.match(read("index.html"), /Pet polja, manje od minut/);
+  assert.match(read("en/index.html"), /Five fields, less than a minute/);
+});
+
+test("dodatni podaci sa naslovne idu u napomenu samo kad su popunjeni; prazna forma bez dodatnih šalje praznu napomenu", async () => {
+  let h = harness(async () => ({ ok: true }));
+  for (const id of ["sku", "komada", "dimenzije", "tezina"]) h.fields[id].value = "";
+  await h.send();
+  assert.equal(JSON.parse(h.calls[0].options.body).poruka, "Prosečna vrednost (RSD): 2.500.");
+  h = harness(async () => ({ ok: true }));
+  for (const id of ["sku", "komada", "dimenzije", "tezina", "vrednost", "sajt"]) h.fields[id].value = "";
+  await h.send();
+  const telo = JSON.parse(h.calls[0].options.body);
+  assert.equal(telo.poruka, "");
+  assert.equal(telo.sajt, "");
+  assert.deepEqual(h.navigations, ["/hvala/"], "bez dodatnih podataka i bez sajta prijava prolazi");
 });
 
 test("sajt bez https:// i @profil stižu kao pun link (sus.rs i BizOMS)", async () => {
@@ -897,7 +924,7 @@ test("engleski FAQ odgovara šemi, forma na /en/ koristi isti kontrakt i vodi na
   }
   const home = read("en/index.html");
   assert.match(home, /<form class="formwrap" id="prijava" data-thanks="\/en\/thank-you\/"/);
-  for (const id of ["brend", "sajt", "proizvod", "paketi", "interes", "firma", "pib", "ime", "telefon", "email", "poruka", "web"])
+  for (const id of ["ime", "telefon", "email", "proizvod", "paketi", "sku", "komada", "dimenzije", "tezina", "vrednost", "sajt", "web"])
     assert.match(home, new RegExp(`id="${id}"`), `en forma: ${id}`);
   const h = harness(async () => ({ ok: true }));
   h.form.dataset = { thanks: "/en/thank-you/" };
@@ -909,15 +936,22 @@ test("engleski FAQ odgovara šemi, forma na /en/ koristi isti kontrakt i vodi na
 
 // ---- 13.09.2026: EN oznaka u Slack poruci, engleski logo, vodič za evropske brendove ----
 
-test("prijava sa engleskog sajta nosi EN: ispred brenda, srpska ne", async () => {
+// 30.11.2026: naslovna više nema polje za brend, pa „EN:" ide ispred imena/firme; vrednost robe je u evrima.
+test("prijava sa engleskog sajta nosi EN: ispred imena firme, srpska ne", async () => {
   let h = harness(async () => ({ ok: true }));
   h.form.dataset = { thanks: "/en/thank-you/", lang: "en" };
   await h.send();
-  assert.equal(JSON.parse(h.calls[0].options.body).brend, "EN: Čarobni brend");
+  let telo = JSON.parse(h.calls[0].options.body);
+  assert.equal(telo.firma, "EN: Čarobni brend d.o.o.");
+  assert.equal(telo.ime, "Čarobni brend d.o.o.");
+  assert.equal(telo.brend, "");
+  assert.match(telo.poruka, /Prosečna vrednost \(EUR\): 2\.500\.$/);
   assert.deepEqual(h.navigations, ["/en/thank-you/"]);
   h = harness(async () => ({ ok: true }));
   await h.send();
-  assert.equal(JSON.parse(h.calls[0].options.body).brend, "Čarobni brend");
+  telo = JSON.parse(h.calls[0].options.body);
+  assert.equal(telo.firma, "Čarobni brend d.o.o.");
+  assert.match(telo.poruka, /Prosečna vrednost \(RSD\): 2\.500\.$/);
   assert.match(read("en/index.html"), /<form class="formwrap" id="prijava" data-thanks="\/en\/thank-you\/" data-lang="en"/);
 });
 
@@ -948,7 +982,7 @@ test("strana sa upitnikom ima četiri koraka, PIB od devet cifara i veze ka sebi
   assert.equal((page.match(/data-nazad/g) || []).length, 3, "tri dugmeta nazad");
   assert.equal((page.match(/class="korak-tacka" data-idi="\d"/g) || []).length, 4, "četiri tačke u traci");
   assert.equal((page.match(/type="submit"/g) || []).length, 1, "samo poslednji korak šalje");
-  for (const id of ["q-ime", "q-telefon", "q-email", "q-brend", "q-proizvod", "q-sajt"])
+  for (const id of ["q-ime", "q-telefon", "q-email", "q-brend", "q-proizvod"])
     assert.match(page, new RegExp(`<input id="${id}"[^>]*\\brequired\\b`), `${id} obavezno`);
   const pib = page.match(/<input id="q-pib"[^>]*>/)[0];
   assert.match(pib, /pattern="\[0-9\]\{9\}"/, "PIB: devet cifara");
@@ -967,11 +1001,10 @@ test("strana sa upitnikom ima četiri koraka, PIB od devet cifara i veze ka sebi
   const naslovna = read("index.html");
   // 18.09.2026: forma je VRAĆENA na naslovnu (Lazar: „upitnik je komplikovan, ljudi odustaju“); upitnik ostaje kao sporedna opcija u footeru.
   assert.match(naslovna, /<section class="contact-section" id="kontakt">[\s\S]*?<form class="formwrap" id="prijava"[\s\S]*?<\/form>[\s\S]*?<\/section>/, "naslovna ima formu u sekciji kontakt");
-  for (const id of ["brend", "sajt", "proizvod", "paketi", "interes", "firma", "pib", "ime", "telefon", "email", "poruka", "web", "form-status", "email-fallback"]) assert.match(naslovna, new RegExp(`id="${id}"`), `naslovna: polje ${id}`);
+  for (const id of ["ime", "telefon", "email", "proizvod", "paketi", "sku", "komada", "dimenzije", "tezina", "vrednost", "sajt", "web", "form-status", "email-fallback"]) assert.match(naslovna, new RegExp(`id="${id}"`), `naslovna: polje ${id}`);
   assert.doesNotMatch(naslovna, /Radije korak po korak|bizonline\.rs|Popuni upitnik/);
-  // Astra 18.09: PIB ostaje opciono, ali kao u upitniku — tačno devet cifara (site.js prosleđuje vrednost nepromenjenu)
-  assert.match(naslovna, /<input id="pib"[^>]*pattern="\[0-9\]\{9\}"[^>]*maxlength="9"/, "naslovna: PIB devet cifara");
-  assert.doesNotMatch(naslovna, /<input id="pib"[^>]*required/, "naslovna: PIB nije obavezan");
+  // 30.11.2026: PIB je sklonjen sa naslovne (Lazarova lista polja); ostaje samo u upitniku, devet cifara.
+  assert.doesNotMatch(naslovna, /<input id="pib"/, "naslovna: bez PIB-a");
   for (const file of pages) {
     const html = read(file);
     // Svaki "Zatraži ponudu" na srpskim stranama vodi na formu sa naslovne (nav i footer /#kontakt, dugmad /#prijava); upitnik samo iz footera.
@@ -1162,7 +1195,7 @@ function koraciHarness() {
     [
       ["q-brend", HTMLInputElement, true],
       ["q-proizvod", HTMLInputElement, true],
-      ["q-sajt", HTMLInputElement, true],
+      ["q-sajt", HTMLInputElement, false],
       ["q-paketi", HTMLSelectElement, false],
       ["q-interes", HTMLSelectElement, false],
       ["q-roba", HTMLSelectElement, false],
@@ -1714,10 +1747,10 @@ test("izvor: na sledećoj strani (interni klik, bez parametara) prijava i dalje 
   });
   h.form.dataset = { thanks: "/en/thank-you/", lang: "en" };
   await h.send();
-  assert.equal(JSON.parse(h.calls[0].options.body).brend, "EN: Čarobni brend");
+  assert.equal(JSON.parse(h.calls[0].options.body).firma, "EN: Čarobni brend d.o.o.");
   assert.doesNotMatch(h.calls[0].options.body, /"izvor"/);
   const kopija = JSON.parse(h.calls[1].options.body);
-  assert.equal(kopija.brend, "EN: Čarobni brend");
+  assert.equal(kopija.firma, "EN: Čarobni brend d.o.o.");
   assert.deepEqual(kopija.izvor, JSON.parse(pre));
   assert.deepEqual(h.navigations, ["/en/thank-you/"]);
 });

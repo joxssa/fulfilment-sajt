@@ -157,24 +157,24 @@
           </div>
           <form class="formwrap" id="prijava" aria-label="Zahtev za fulfilment ponudu">
             <h2 class="form-title">Zatražite ponudu</h2>
-            <p class="form-subtitle">Četiri polja, manje od minut. Ponuda vas ne obavezuje.</p>
+            <p class="form-subtitle">Pet polja, manje od minut. Ponuda vas ne obavezuje.</p>
             <div class="honeypot" aria-hidden="true"><label for="web">Ostavite prazno</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
             <div class="formgrid">
-              <div class="field"><label for="ime">Ime i prezime *</label><input id="ime" name="Ime" autocomplete="name" required maxlength="150" placeholder="Petar Petrović"></div>
+              <div class="field"><label for="ime">Ime i prezime / Naziv firme *</label><input id="ime" name="Ime" autocomplete="name" required maxlength="150" placeholder="Petar Petrović ili Firma d.o.o."></div>
               <div class="field"><label for="telefon">Broj telefona *</label><input id="telefon" name="Telefon" type="tel" autocomplete="tel" inputmode="tel" required maxlength="60" placeholder="06x xxx xxxx"></div>
-              <div class="field"><label for="brend">Naziv brenda ili prodavnice *</label><input id="brend" name="Brend" required maxlength="200" placeholder="Vaš brend"></div>
-              <div class="field"><label for="sajt">Link sajta ili Instagram profila *</label><input id="sajt" name="Sajt" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" required maxlength="300" pattern="\s*(@[A-Za-z0-9._]{2,}|\S*[A-Za-z0-9]\.[A-Za-z]{2,}\S*)\s*" title="Upišite adresu sajta (npr. mojbrend.rs) ili Instagram profil (npr. @mojbrend)." placeholder="mojbrend.rs ili @mojbrend"></div>
-              <div class="field"><label for="paketi">Koliko paketa šaljete mesečno?</label><select id="paketi" name="Paketa mesecno"><option>Do 500</option><option>501 – 1.000</option><option>1.001 – 3.000</option><option>Preko 3.000</option></select></div>
+              <div class="field"><label for="email">Email adresa *</label><input id="email" name="Email" type="email" autocomplete="email" required maxlength="250" placeholder="vi@firma.rs"></div>
+              <div class="field"><label for="proizvod">Vrsta robe koja se šalje *</label><input id="proizvod" name="Proizvod" required maxlength="300" placeholder="Npr. kozmetika, odeća…"></div>
+              <div class="field"><label for="paketi">Okvirni broj paketa mesečno</label><select id="paketi" name="Paketa mesecno"><option>Do 500</option><option>501 – 1.000</option><option>1.001 – 3.000</option><option>Preko 3.000</option></select></div>
             </div>
             <details class="p4-dodatno">
               <summary class="p4-dodatno-naslov">Dodatni podaci (nije obavezno)</summary>
               <div class="formgrid">
-                <div class="field"><label for="email">Email adresa</label><input id="email" name="Email" type="email" autocomplete="email" maxlength="250" placeholder="vi@firma.rs"></div>
-                <div class="field"><label for="proizvod">Šta prodajete?</label><input id="proizvod" name="Proizvod" maxlength="300" placeholder="Npr. kozmetika, odeća…"></div>
-                <div class="field"><label for="interes">Koje usluge vam trebaju?</label><select id="interes" name="Interes"><option>Fulfilment (slanje paketa)</option><option>Fulfilment za dropshipping</option><option>Povezivanje Shopify ili WooCommerce prodavnice</option><option>Nisam siguran, treba mi savet</option></select></div>
-                <div class="field"><label for="firma">Naziv firme</label><input id="firma" name="Firma" autocomplete="organization" maxlength="250"></div>
-                <div class="field"><label for="pib">PIB</label><input id="pib" name="PIB" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" autocomplete="off" placeholder="9 cifara" title="PIB ima tačno 9 cifara"></div>
-                <div class="field full"><label for="poruka">Kako trenutno pakujete i šaljete?</label><textarea id="poruka" name="Poruka" maxlength="4000" placeholder="Asortiman, ambalaža, posebni zahtevi…"></textarea></div>
+                <div class="field"><label for="sku">Broj različitih proizvoda (SKU)</label><input id="sku" name="SKU" inputmode="numeric" maxlength="60" placeholder="Npr. 25"></div>
+                <div class="field"><label for="komada">Ukupan broj komada za skladištenje</label><input id="komada" name="Komada" inputmode="numeric" maxlength="60" placeholder="Npr. 2000"></div>
+                <div class="field"><label for="dimenzije">Okvirne dimenzije</label><input id="dimenzije" name="Dimenzije" maxlength="100" placeholder="Npr. 30 × 20 × 10 cm"></div>
+                <div class="field"><label for="tezina">Prosečna težina (kg)</label><input id="tezina" name="Tezina" inputmode="decimal" maxlength="60" placeholder="Npr. 0,5"></div>
+                <div class="field"><label for="vrednost">Prosečna vrednost (RSD)</label><input id="vrednost" name="Vrednost" inputmode="numeric" maxlength="60" placeholder="Npr. 2500"></div>
+                <div class="field"><label for="sajt">Link sajta ili Instagram profila</label><input id="sajt" name="Sajt" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" pattern="\s*(@[A-Za-z0-9._]{2,}|\S*[A-Za-z0-9]\.[A-Za-z]{2,}\S*)\s*" title="Upišite adresu sajta (npr. mojbrend.rs) ili Instagram profil (npr. @mojbrend)." placeholder="mojbrend.rs ili @mojbrend"></div>
               </div>
             </details>
             <div class="form-foot">
@@ -729,9 +729,9 @@
 <div class="copy"><span>© 2026 PAKUM · fulfilment.rs</span><span>Vi prodajete. Mi pakujemo i šaljemo.</span></div>
 </div>
 </footer>
-    <script src="/animacije.js?v=20261127" defer></script>
+    <script src="/animacije.js?v=20261130" defer></script>
     <script src="/pocetna.js?v=20261127d" defer></script>
-    <script src="/site.js?v=20260915" defer></script>
+    <script src="/site.js?v=20261130" defer></script>
     <aside class="mobile-contact-bar" aria-label="Zahtev za ponudu">
       <a class="btn btn-primary" href="/#prijava"
         >Zatražite ponudu <span aria-hidden="true">↗</span></a

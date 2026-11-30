@@ -59,8 +59,8 @@
   // Brojevi sa kojih se prijava ne šalje (samo cifre, domaći oblik 06…). 30.11.2026: „Zlatni ključ"
   // (066240212 + jednom 069240212 greškom u kucanju).
   const BLOKIRANI_TELEFONI = ["066240212", "069240212"];
-  // Sajt je obavezan (Lazar 30.11.2026: „da popune i ime brenda, i sajt"). Polje prima i adresu bez
-  // https:// i Instagram profil sa @, pa se ovde svodi na pun link.
+  // Sajt nije obavezan (Lazar 30.11.2026 ujutru: „nemoj da link bude obavezan"). Kad je upisan, polje
+  // prima i adresu bez https:// i Instagram profil sa @, pa se ovde svodi na pun link.
   /** @param {string} unos */
   const urediSajt = (unos) => {
     const s = String(unos || "").trim();
@@ -274,7 +274,7 @@
    * @property {string} formId
    * @property {string} statusId
    * @property {string} fallbackId
-   * @property {(value: (id: string) => string) => { data: Record<string, string>, subject: string, lines: string[] }} build
+   * @property {(value: (id: string) => string, form: HTMLFormElement) => { data: Record<string, string>, subject: string, lines: string[] }} build
    */
 
   /** @param {LeadSpec} spec */
@@ -302,7 +302,7 @@
           ? field.value.trim()
           : "";
       };
-      const { data, subject, lines } = spec.build(value);
+      const { data, subject, lines } = spec.build(value, form);
       if (data.web) return;
       // Blokirani brojevi (Lazar 30.11.2026: „stavi da ne može više taj broj"): ista osoba je poslala
       // 15 prijava misleći da poručuje robu. Ništa se ne šalje (ni sus.rs, ni BizOMS, ni Meta Lead),
@@ -313,8 +313,6 @@
         submit.textContent = "Prijava je primljena";
         return;
       }
-      // Forma sa engleskog sajta (data-lang="en"): u Slacku se vidi „EN:" na početku.
-      if (form.dataset && form.dataset.lang === "en" && data.brend) data.brend = `EN: ${data.brend}`;
       submit.disabled = true;
       submit.textContent = "Šaljemo zahtev…";
       status.textContent = "Slanje je u toku.";
@@ -330,6 +328,12 @@
         } catch {
           /* bez animacije, slanje ide dalje */
         }
+      }
+      // Forma sa engleskog sajta (data-lang="en"): u Slacku i BizOMS-u se vidi „EN:" ispred brenda, a kad
+      // brenda nema (naslovna od 30.11) ispred imena/firme. Posle animacije, da nalepnica nosi čisto ime.
+      if (form.dataset && form.dataset.lang === "en") {
+        if (data.brend) data.brend = `EN: ${data.brend}`;
+        else if (data.firma) data.firma = `EN: ${data.firma}`;
       }
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
@@ -393,43 +397,56 @@
     polje.addEventListener("invalid", proveri);
   }
 
-  // Zahtev za ponudu (naslovna).
+  // Zahtev za ponudu (naslovna). Lazar 30.11.2026: pet polja (ime i prezime ili firma, telefon, email,
+  // vrsta robe, okvirni broj paketa), link sajta nije obavezan. „Dodatni podaci" (SKU, komadi, dimenzije,
+  // težina, vrednost) idu u napomenu, da ugovor sa sus.rs i BizOMS ostane isti. „Ime i prezime / Naziv
+  // firme" ide i u ime i u firmu: BizOMS traži firmu ili brend, sus.rs ime ili brend.
   bindLeadForm({
     formId: "prijava",
     statusId: "form-status",
     fallbackId: "email-fallback",
-    build: (value) => {
+    build: (value, form) => {
+      const en = Boolean(form && form.dataset && form.dataset.lang === "en");
+      /** @type {Array<[string, string]>} */
+      const dodatnaPolja = [
+        ["sku", "Broj različitih proizvoda (SKU)"],
+        ["komada", "Ukupan broj komada za skladištenje"],
+        ["dimenzije", "Okvirne dimenzije"],
+        ["tezina", "Prosečna težina (kg)"],
+        ["vrednost", `Prosečna vrednost (${en ? "EUR" : "RSD"})`],
+      ];
+      const dodatno = dodatnaPolja
+        .map(([id, natpis]) => [natpis, value(id).replace(/[\s.]+$/, "")])
+        .filter(([, unos]) => unos)
+        .map(([natpis, unos]) => `${natpis}: ${unos}.`);
+      const ime = value("ime");
       const data = {
-        brend: value("brend"),
+        brend: "",
         sajt: urediSajt(value("sajt")),
         proizvod: value("proizvod"),
         paketi: value("paketi"),
-        interes: value("interes"),
-        firma: value("firma"),
-        pib: value("pib"),
-        ime: value("ime"),
+        interes: "",
+        firma: ime,
+        pib: "",
+        ime,
         telefon: value("telefon"),
         email: value("email"),
-        poruka: value("poruka"),
+        poruka: dodatno.join(" "),
         web: value("web"),
       };
       return {
         data,
-        subject: `Ponuda — ${data.brend}`,
+        subject: `Ponuda — ${data.ime}`,
         lines: [
           "Zahtev za ponudu — fulfilment.rs",
           "",
-          `Brend: ${data.brend}`,
-          `Sajt: ${data.sajt}`,
-          `Proizvod: ${data.proizvod}`,
-          `Paketa mesečno: ${data.paketi}`,
-          `Usluge: ${data.interes}`,
-          `Firma: ${data.firma}`,
-          `PIB: ${data.pib}`,
-          `Ime: ${data.ime}`,
+          `Ime i prezime / firma: ${data.ime}`,
           `Telefon: ${data.telefon}`,
           `Email: ${data.email}`,
-          `Napomena: ${data.poruka}`,
+          `Vrsta robe: ${data.proizvod}`,
+          `Paketa mesečno: ${data.paketi}`,
+          `Sajt: ${data.sajt}`,
+          `Dodatni podaci: ${data.poruka}`,
         ],
       };
     },

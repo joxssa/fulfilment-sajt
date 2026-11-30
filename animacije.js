@@ -169,7 +169,8 @@
     const nazivMale = document.createElement("span");
     nazivMale.textContent = EN ? "SENDER" : "POŠILJALAC";
     const nazivBrenda = document.createElement("strong");
-    nazivBrenda.textContent = bez(podaci.brend) || (EN ? "Your brand" : "Vaš brend");
+    // naslovna od 30.11 nema polje za brend: nalepnica nosi „Ime i prezime / Naziv firme"
+    nazivBrenda.textContent = bez(podaci.brend) || bez(podaci.firma) || (EN ? "Your brand" : "Vaš brend");
     const barkod = document.createElement("div");
     barkod.className = "pakovanje-barkod";
     // širine crtica su stalne (bez slučajnih brojeva) da izgled bude isti svaki put

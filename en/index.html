@@ -143,24 +143,24 @@
           </div>
           <form class="formwrap" id="prijava" data-thanks="/en/thank-you/" data-lang="en" aria-label="Fulfilment quote request">
             <h2 class="form-title">Get a quote</h2>
-            <p class="form-subtitle">Four fields, less than a minute. The quote is not binding.</p>
+            <p class="form-subtitle">Five fields, less than a minute. The quote is not binding.</p>
             <div class="honeypot" aria-hidden="true"><label for="web">Leave empty</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
             <div class="formgrid">
-              <div class="field"><label for="ime">Full name *</label><input id="ime" name="Ime" autocomplete="name" required maxlength="150" placeholder="Your name"></div>
+              <div class="field"><label for="ime">Full name / Company name *</label><input id="ime" name="Ime" autocomplete="name" required maxlength="150" placeholder="Your name or company"></div>
               <div class="field"><label for="telefon">Phone (with country code) *</label><input id="telefon" name="Telefon" type="tel" autocomplete="tel" inputmode="tel" required maxlength="60" placeholder="+385 …"></div>
-              <div class="field"><label for="brend">Brand or store name *</label><input id="brend" name="Brend" required maxlength="200" placeholder="Your brand"></div>
-              <div class="field"><label for="sajt">Website or Instagram link *</label><input id="sajt" name="Sajt" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" required maxlength="300" pattern="\s*(@[A-Za-z0-9._]{2,}|\S*[A-Za-z0-9]\.[A-Za-z]{2,}\S*)\s*" title="Enter your website (e.g. mybrand.com) or Instagram profile (e.g. @mybrand)." placeholder="mybrand.com or @mybrand"></div>
-              <div class="field"><label for="paketi">How many parcels do you ship per month?</label><select id="paketi" name="Paketa mesecno"><option>Up to 500</option><option>501 – 1,000</option><option>1,001 – 3,000</option><option>Over 3,000</option></select></div>
+              <div class="field"><label for="email">Email *</label><input id="email" name="Email" type="email" autocomplete="email" required maxlength="250" placeholder="you@company.com"></div>
+              <div class="field"><label for="proizvod">Type of goods you ship *</label><input id="proizvod" name="Proizvod" required maxlength="300" placeholder="E.g. cosmetics, apparel…"></div>
+              <div class="field"><label for="paketi">Approx. parcels per month</label><select id="paketi" name="Paketa mesecno"><option>Up to 500</option><option>501 – 1,000</option><option>1,001 – 3,000</option><option>Over 3,000</option></select></div>
             </div>
             <details class="p4-dodatno">
               <summary class="p4-dodatno-naslov">More details (optional)</summary>
               <div class="formgrid">
-                <div class="field"><label for="email">Email</label><input id="email" name="Email" type="email" autocomplete="email" maxlength="250" placeholder="you@company.com"></div>
-                <div class="field"><label for="proizvod">What do you sell?</label><input id="proizvod" name="Proizvod" maxlength="300" placeholder="E.g. cosmetics, apparel…"></div>
-                <div class="field"><label for="interes">Which services do you need?</label><select id="interes" name="Interes"><option value="Fulfilment in Serbia (EN)">Fulfilment in Serbia</option><option value="Selling in Serbia from abroad (EN)">Selling in Serbia from abroad</option><option value="Dropshipping fulfilment (EN)">Dropshipping fulfilment</option><option value="Combination (EN)">Combination</option></select></div>
-                <div class="field"><label for="firma">Company name</label><input id="firma" name="Firma" autocomplete="organization" maxlength="250"></div>
-                <div class="field"><label for="pib">Country and tax ID</label><input id="pib" name="PIB" maxlength="60" autocomplete="off" placeholder="E.g. Croatia, HR12345678901"></div>
-                <div class="field full"><label for="poruka">How do you pack and ship today?</label><textarea id="poruka" name="Poruka" maxlength="4000" placeholder="Product range, packaging, special requirements…"></textarea></div>
+                <div class="field"><label for="sku">Number of different products (SKUs)</label><input id="sku" name="SKU" inputmode="numeric" maxlength="60" placeholder="E.g. 25"></div>
+                <div class="field"><label for="komada">Total units to store</label><input id="komada" name="Komada" inputmode="numeric" maxlength="60" placeholder="E.g. 2000"></div>
+                <div class="field"><label for="dimenzije">Approx. dimensions</label><input id="dimenzije" name="Dimenzije" maxlength="100" placeholder="E.g. 30 × 20 × 10 cm"></div>
+                <div class="field"><label for="tezina">Average weight (kg)</label><input id="tezina" name="Tezina" inputmode="decimal" maxlength="60" placeholder="E.g. 0.5"></div>
+                <div class="field"><label for="vrednost">Average value (EUR)</label><input id="vrednost" name="Vrednost" inputmode="numeric" maxlength="60" placeholder="E.g. 20"></div>
+                <div class="field"><label for="sajt">Website or Instagram link</label><input id="sajt" name="Sajt" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" pattern="\s*(@[A-Za-z0-9._]{2,}|\S*[A-Za-z0-9]\.[A-Za-z]{2,}\S*)\s*" title="Enter your website (e.g. mybrand.com) or Instagram profile (e.g. @mybrand)." placeholder="mybrand.com or @mybrand"></div>
               </div>
             </details>
             <div class="form-foot">
@@ -712,9 +712,9 @@
 <div class="copy"><span>© 2026 PAKUM · fulfilment.rs</span><span>You sell. We pack and ship.</span></div>
 </div>
 </footer>
-<script src="/animacije.js?v=20261127" defer></script>
+<script src="/animacije.js?v=20261130" defer></script>
 <script src="/pocetna.js?v=20261127d" defer></script>
-<script src="/site.js?v=20260915" defer></script>
+<script src="/site.js?v=20261130" defer></script>
 <aside class="mobile-contact-bar" aria-label="Get a quote"><a class="btn btn-primary" href="/en/#quote">Get a quote <span aria-hidden="true">↗</span></a></aside>
 </body>
 </html>
