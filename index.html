@@ -157,19 +157,19 @@
           </div>
           <form class="formwrap" id="prijava" aria-label="Zahtev za fulfilment ponudu">
             <h2 class="form-title">Zatražite ponudu</h2>
-            <p class="form-subtitle">Tri polja, manje od minut. Ponuda vas ne obavezuje.</p>
+            <p class="form-subtitle">Četiri polja, manje od minut. Ponuda vas ne obavezuje.</p>
             <div class="honeypot" aria-hidden="true"><label for="web">Ostavite prazno</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
             <div class="formgrid">
               <div class="field"><label for="ime">Ime i prezime *</label><input id="ime" name="Ime" autocomplete="name" required maxlength="150" placeholder="Petar Petrović"></div>
               <div class="field"><label for="telefon">Broj telefona *</label><input id="telefon" name="Telefon" type="tel" autocomplete="tel" inputmode="tel" required maxlength="60" placeholder="06x xxx xxxx"></div>
               <div class="field"><label for="brend">Naziv brenda ili prodavnice *</label><input id="brend" name="Brend" required maxlength="200" placeholder="Vaš brend"></div>
+              <div class="field"><label for="sajt">Link sajta ili Instagram profila *</label><input id="sajt" name="Sajt" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" required maxlength="300" pattern="\s*(@[A-Za-z0-9._]{2,}|\S*[A-Za-z0-9]\.[A-Za-z]{2,}\S*)\s*" title="Upišite adresu sajta (npr. mojbrend.rs) ili Instagram profil (npr. @mojbrend)." placeholder="mojbrend.rs ili @mojbrend"></div>
               <div class="field"><label for="paketi">Koliko paketa šaljete mesečno?</label><select id="paketi" name="Paketa mesecno"><option>Do 500</option><option>501 – 1.000</option><option>1.001 – 3.000</option><option>Preko 3.000</option></select></div>
             </div>
             <details class="p4-dodatno">
               <summary class="p4-dodatno-naslov">Dodatni podaci (nije obavezno)</summary>
               <div class="formgrid">
                 <div class="field"><label for="email">Email adresa</label><input id="email" name="Email" type="email" autocomplete="email" maxlength="250" placeholder="vi@firma.rs"></div>
-                <div class="field"><label for="sajt">Link sajta ili Instagram profila</label><input id="sajt" name="Sajt" type="url" maxlength="300" placeholder="https://…"></div>
                 <div class="field"><label for="proizvod">Šta prodajete?</label><input id="proizvod" name="Proizvod" maxlength="300" placeholder="Npr. kozmetika, odeća…"></div>
                 <div class="field"><label for="interes">Koje usluge vam trebaju?</label><select id="interes" name="Interes"><option>Fulfilment (slanje paketa)</option><option>Fulfilment za dropshipping</option><option>Povezivanje Shopify ili WooCommerce prodavnice</option><option>Nisam siguran, treba mi savet</option></select></div>
                 <div class="field"><label for="firma">Naziv firme</label><input id="firma" name="Firma" autocomplete="organization" maxlength="250"></div>

@@ -59,6 +59,15 @@
   // Brojevi sa kojih se prijava ne šalje (samo cifre, domaći oblik 06…). 30.11.2026: „Zlatni ključ"
   // (066240212 + jednom 069240212 greškom u kucanju).
   const BLOKIRANI_TELEFONI = ["066240212", "069240212"];
+  // Sajt je obavezan (Lazar 30.11.2026: „da popune i ime brenda, i sajt"). Polje prima i adresu bez
+  // https:// i Instagram profil sa @, pa se ovde svodi na pun link.
+  /** @param {string} unos */
+  const urediSajt = (unos) => {
+    const s = String(unos || "").trim();
+    if (!s) return "";
+    if (s.startsWith("@")) return `https://instagram.com/${s.slice(1)}`;
+    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  };
   /** @param {string} broj */
   const blokiranTelefon = (broj) => {
     let cifre = String(broj || "").replace(/\D/g, "");
@@ -371,6 +380,19 @@
     });
   };
 
+  // Sajt koji nije adresa ni @profil: umesto opšte poruke pregledača („match the requested format")
+  // kupac vidi šta tačno da upiše (tekst je u title atributu polja, sr ili en).
+  for (const id of ["sajt", "q-sajt"]) {
+    const polje = document.getElementById(id);
+    if (!(polje instanceof HTMLInputElement) || typeof polje.setCustomValidity !== "function") continue;
+    const proveri = () => {
+      polje.setCustomValidity("");
+      if (polje.validity && polje.validity.patternMismatch) polje.setCustomValidity(polje.title);
+    };
+    polje.addEventListener("input", proveri);
+    polje.addEventListener("invalid", proveri);
+  }
+
   // Zahtev za ponudu (naslovna).
   bindLeadForm({
     formId: "prijava",
@@ -379,7 +401,7 @@
     build: (value) => {
       const data = {
         brend: value("brend"),
-        sajt: value("sajt"),
+        sajt: urediSajt(value("sajt")),
         proizvod: value("proizvod"),
         paketi: value("paketi"),
         interes: value("interes"),
@@ -433,7 +455,7 @@
       ].filter(Boolean);
       const data = {
         brend: value("q-brend"),
-        sajt: value("q-sajt"),
+        sajt: urediSajt(value("q-sajt")),
         proizvod: value("q-proizvod"),
         paketi: value("q-paketi"),
         interes: value("q-interes"),

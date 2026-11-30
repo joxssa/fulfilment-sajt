@@ -556,6 +556,48 @@ test("blokiran broj (Zlatni ključ, 30.11) ne šalje ništa ni na jednu formu i 
   assert.equal(ok.calls.length, 2, "susedni broj prolazi normalno");
 });
 
+// Lazar 30.11.2026: „daj na pakum da popune i ime brenda, i sajt". Kupci su upisivali ime i adresu umesto firme.
+test("brend i sajt su obavezni na formi naslovne (sr, en) i u upitniku; sajt prima adresu ili @profil, ne obične reči", () => {
+  for (const [file, id] of [["index.html", "sajt"], ["en/index.html", "sajt"], ["zahtev-za-ponudu.html", "q-sajt"]]) {
+    const page = read(file);
+    const brend = id === "sajt" ? "brend" : "q-brend";
+    assert.match(page, new RegExp(`<input id="${brend}"[^>]*\\brequired\\b`), `${file}: brend obavezan`);
+    const polje = page.match(new RegExp(`<input id="${id}"[^>]*>`))[0];
+    assert.match(polje, /\brequired\b/, `${file}: sajt obavezan`);
+    assert.match(polje, /type="text"/, `${file}: bez type=url (ne traži https://)`);
+    const obrazac = new RegExp(`^(?:${polje.match(/pattern="([^"]+)"/)[1]})$`, "v");
+    for (const dobar of ["zlatnikljuc.rs", "https://www.mojbrend.rs/", "@moj_brend", "instagram.com/mojbrend", " mojbrend.co.rs "])
+      assert.ok(obrazac.test(dobar), `${file}: prolazi ${dobar}`);
+    for (const los of ["Zlatni ključ", "nemam", "ne", "@", "selo Gradac bb", "facebook"])
+      assert.ok(!obrazac.test(los), `${file}: ne prolazi ${los}`);
+  }
+  // Na naslovnoj je sajt među glavnim poljima, ne u „Dodatni podaci".
+  for (const file of ["index.html", "en/index.html"]) {
+    const dodatno = read(file).match(/<details class="p4-dodatno">[\s\S]*?<\/details>/)[0];
+    assert.doesNotMatch(dodatno, /id="sajt"/, `${file}: sajt nije u dodatnim podacima`);
+  }
+  assert.match(read("index.html"), /Četiri polja, manje od minut/);
+  assert.match(read("en/index.html"), /Four fields, less than a minute/);
+});
+
+test("sajt bez https:// i @profil stižu kao pun link (sus.rs i BizOMS)", async () => {
+  for (const [unos, link] of [
+    ["mojbrend.rs", "https://mojbrend.rs"],
+    ["@moj_brend", "https://instagram.com/moj_brend"],
+    ["HTTP://Stari.rs", "HTTP://Stari.rs"],
+    [" https://carobni.rs ", "https://carobni.rs"],
+  ]) {
+    const h = harness(async () => ({ ok: true }));
+    h.fields.sajt.value = unos;
+    await h.send();
+    assert.equal(JSON.parse(h.calls[0].options.body).sajt, link, `naslovna: ${unos}`);
+    const q = harness(async () => ({ ok: true }));
+    q.fields["q-sajt"].value = unos;
+    await q.sendPonuda();
+    assert.equal(JSON.parse(q.calls[0].options.body).sajt, link, `upitnik: ${unos}`);
+  }
+});
+
 test("mobile menu announces state and Escape returns keyboard focus to its trigger", () => {
   const h = harness(() => {
     throw new Error("Unexpected network call");
@@ -906,7 +948,7 @@ test("strana sa upitnikom ima četiri koraka, PIB od devet cifara i veze ka sebi
   assert.equal((page.match(/data-nazad/g) || []).length, 3, "tri dugmeta nazad");
   assert.equal((page.match(/class="korak-tacka" data-idi="\d"/g) || []).length, 4, "četiri tačke u traci");
   assert.equal((page.match(/type="submit"/g) || []).length, 1, "samo poslednji korak šalje");
-  for (const id of ["q-ime", "q-telefon", "q-email", "q-brend", "q-proizvod"])
+  for (const id of ["q-ime", "q-telefon", "q-email", "q-brend", "q-proizvod", "q-sajt"])
     assert.match(page, new RegExp(`<input id="${id}"[^>]*\\brequired\\b`), `${id} obavezno`);
   const pib = page.match(/<input id="q-pib"[^>]*>/)[0];
   assert.match(pib, /pattern="\[0-9\]\{9\}"/, "PIB: devet cifara");
@@ -1120,7 +1162,7 @@ function koraciHarness() {
     [
       ["q-brend", HTMLInputElement, true],
       ["q-proizvod", HTMLInputElement, true],
-      ["q-sajt", HTMLInputElement, false],
+      ["q-sajt", HTMLInputElement, true],
       ["q-paketi", HTMLSelectElement, false],
       ["q-interes", HTMLSelectElement, false],
       ["q-roba", HTMLSelectElement, false],
