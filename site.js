@@ -69,12 +69,66 @@
     return /^https?:\/\//i.test(s) ? s : `https://${s}`;
   };
   /** @param {string} broj */
-  const blokiranTelefon = (broj) => {
+  const domaciBroj = (broj) => {
     let cifre = String(broj || "").replace(/\D/g, "");
     if (cifre.startsWith("00381")) cifre = "0" + cifre.slice(5);
     else if (cifre.startsWith("381")) cifre = "0" + cifre.slice(3);
     else if (cifre.length && !cifre.startsWith("0")) cifre = "0" + cifre;
-    return BLOKIRANI_TELEFONI.includes(cifre);
+    return cifre;
+  };
+  /** @param {string} broj */
+  const blokiranTelefon = (broj) => BLOKIRANI_TELEFONI.includes(domaciBroj(broj));
+
+  // Meta „Lead" samo za prijavu koja liči na firmu (Lazar 30.11.2026: na oglas se javljaju ljudi koji traže
+  // posao ili misle da poručuju robu, pa Meta uči na pogrešnim ljudima). Firma = upisan sajt ili Instagram,
+  // PIB, mejl na domenu firme, ili DOO/PR/AD/SZR u imenu. Ostale prijave i dalje stižu u Slack i BizOMS,
+  // samo strana potvrde ne javlja Meti „Lead" (?p=f / ?p=o ka /hvala/).
+  const BESPLATNI_MEJL =
+    /^(gmail|gmai|gmial|gamil|gnail|googlemail|yahoo|yaho|ymail|rocketmail|hotmail|hotmial|outlook|live|msn|icloud|me|mac|aol|mail|gmx|proton|protonmail|pm|yandex|abv|inbox|eunet|sbb|mts|ptt|beotel|orion|neobee|verat|open\.telekom|t-com|telekom)\.[a-z.]+$/i;
+  const OZNAKA_FIRME = /(^|[\s,.(:])(d\.?\s?o\.?\s?o|a\.?\s?d|pr|szr|stur|ltd|llc|gmbh|inc)\.?(?=$|[\s,.)])/i;
+  /** @param {Record<string, string>} data */
+  const jeFirma = (data) => {
+    if (String(data.sajt || "").trim()) return true;
+    if (String(data.pib || "").replace(/\D/g, "").length >= 8) return true;
+    const domen = String(data.email || "").trim().split("@")[1] || "";
+    if (domen.includes(".") && !BESPLATNI_MEJL.test(domen)) return true;
+    return OZNAKA_FIRME.test(`${data.ime || ""} ${data.firma || ""} ${data.brend || ""}`);
+  };
+
+  // Ista prijava više puta (Lazar 30.11.2026: jedna osoba je poslala 13 prijava): isti broj sa iste forme
+  // u roku od 7 dana se ne šalje ponovo, posetilac vidi da je prijava primljena. Pamti se u localStorage;
+  // kad skladište nije dostupno, forma radi kao ranije.
+  const POSLATO_KLJUC = "pakum_poslato";
+  const POSLATO_ROK_MS = 7 * 24 * 60 * 60 * 1000;
+  /** @returns {Record<string, number>} */
+  const procitajPoslato = () => {
+    try {
+      const zapis = JSON.parse(window.localStorage.getItem(POSLATO_KLJUC) || "{}");
+      return zapis && typeof zapis === "object" ? zapis : {};
+    } catch {
+      return {};
+    }
+  };
+  /** @param {string} formId @param {string} telefon */
+  const vecPoslato = (formId, telefon) => {
+    const broj = domaciBroj(telefon);
+    if (!broj) return false;
+    const kad = procitajPoslato()[`${formId}:${broj}`];
+    return typeof kad === "number" && Date.now() - kad < POSLATO_ROK_MS;
+  };
+  /** @param {string} formId @param {string} telefon */
+  const zapamtiPoslato = (formId, telefon) => {
+    const broj = domaciBroj(telefon);
+    if (!broj) return;
+    try {
+      const sada = Date.now();
+      const zapis = procitajPoslato();
+      for (const kljuc of Object.keys(zapis)) if (!(sada - zapis[kljuc] < POSLATO_ROK_MS)) delete zapis[kljuc];
+      zapis[`${formId}:${broj}`] = sada;
+      window.localStorage.setItem(POSLATO_KLJUC, JSON.stringify(zapis));
+    } catch {
+      /* bez pamćenja — sledeća prijava prolazi kao ranije */
+    }
   };
   const BIZOMS_LEAD_URL = "https://bizdb.46.224.193.209.sslip.io/functions/v1/pakum-lead";
 
@@ -307,12 +361,14 @@
       // Blokirani brojevi (Lazar 30.11.2026: „stavi da ne može više taj broj"): ista osoba je poslala
       // 15 prijava misleći da poručuje robu. Ništa se ne šalje (ni sus.rs, ni BizOMS, ni Meta Lead),
       // posetilac samo vidi da je prijava primljena.
-      if (blokiranTelefon(data.telefon)) {
+      // Isto i za ponovljenu prijavu sa istog broja na istoj formi u roku od 7 dana (vecPoslato).
+      if (blokiranTelefon(data.telefon) || vecPoslato(spec.formId, data.telefon)) {
         status.textContent = "Vašu prijavu smo već primili. Javićemo Vam se.";
         submit.disabled = true;
         submit.textContent = "Prijava je primljena";
         return;
       }
+      const firma = jeFirma(data);
       submit.disabled = true;
       submit.textContent = "Šaljemo zahtev…";
       status.textContent = "Slanje je u toku.";
@@ -362,8 +418,10 @@
             /* animacija nije uspela — potvrda svejedno ide */
           }
         }
-        // Engleska verzija forme nosi data-thanks="/en/thank-you/".
-        window.location.assign((form.dataset && form.dataset.thanks) || "/hvala/");
+        zapamtiPoslato(spec.formId, data.telefon);
+        // Engleska verzija forme nosi data-thanks="/en/thank-you/". ?p=f = prijava liči na firmu → strana
+        // potvrde javlja Meti „Lead"; ?p=o = ostale (Meta dobija samo „PrijavaBezFirme").
+        window.location.assign(`${(form.dataset && form.dataset.thanks) || "/hvala/"}?p=${firma ? "f" : "o"}`);
       } catch {
         if (paket && typeof paket.greska === "function") {
           try {
@@ -565,5 +623,6 @@
       izracunajIzvor,
       teloZaBizoms,
     },
+    jeFirma,
   };
 })();

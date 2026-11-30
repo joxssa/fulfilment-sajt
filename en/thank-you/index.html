@@ -55,8 +55,8 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1617605746576102&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel -->
-  <!-- Meta Pixel: Lead (stranica potvrde posle poslatog zahteva) -->
-  <script>window.fbq&&fbq('track','Lead');</script>
+  <!-- Meta Pixel: Lead samo kad prijava liči na firmu (?p=f iz site.js, 30.11.2026); ostale prijave šalju PrijavaBezFirme -->
+  <script>(function(){var s=location.search,f=/[?&]p=f(&|$)/.test(s);if(window.fbq){if(f)fbq('track','Lead');else fbq('trackCustom','PrijavaBezFirme');}if(/[?&]p=[fo](&|$)/.test(s)&&window.history&&history.replaceState)history.replaceState(null,'',location.pathname+location.hash);})();</script>
 </head>
 <body id="top">
 <a class="skip-link" href="#content">Skip to content</a>

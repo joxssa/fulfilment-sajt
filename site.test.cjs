@@ -417,20 +417,20 @@ test("successful lead uses the existing endpoint and field contract, then confir
   assert.equal(h.calls[1].options.headers["Content-Type"], "application/json");
   assert.equal(h.calls[1].options.keepalive, true);
   assert.equal(h.calls[1].options.body, h.calls[0].options.body);
-  assert.deepEqual(h.navigations, ["/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   assert.deepEqual(h.cleared, [1]);
 });
 
 test("the BizOMS copy never changes the outcome: its failure keeps the confirmation, its success never hides a primary failure", async () => {
   let h = harness((url) => (url === BIZOMS_LEAD_URL ? Promise.reject(new Error("bizoms down")) : Promise.resolve({ ok: true })));
   await h.send();
-  assert.deepEqual(h.navigations, ["/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   h = harness((url) => {
     if (url === BIZOMS_LEAD_URL) throw new Error("sync failure");
     return Promise.resolve({ ok: true });
   });
   await h.send();
-  assert.deepEqual(h.navigations, ["/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   h = harness((url) => Promise.resolve({ ok: url === BIZOMS_LEAD_URL }));
   await h.send();
   assert.deepEqual(h.navigations, []);
@@ -604,7 +604,7 @@ test("dodatni podaci sa naslovne idu u napomenu samo kad su popunjeni; prazna fo
   const telo = JSON.parse(h.calls[0].options.body);
   assert.equal(telo.poruka, "");
   assert.equal(telo.sajt, "");
-  assert.deepEqual(h.navigations, ["/hvala/"], "bez dodatnih podataka i bez sajta prijava prolazi");
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"], "bez dodatnih podataka i bez sajta prijava prolazi");
 });
 
 test("sajt bez https:// i @profil stižu kao pun link (sus.rs i BizOMS)", async () => {
@@ -836,7 +836,7 @@ test("partnerska prijava ide istim kanalom (sus.rs + BizOMS kopija) sa jasno map
   });
   assert.equal(h.calls[1].url, "https://bizdb.46.224.193.209.sslip.io/functions/v1/pakum-lead");
   assert.equal(h.calls[1].options.body, h.calls[0].options.body);
-  assert.deepEqual(h.navigations, ["/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   assert.equal(h.partnerSubmit.disabled, true);
 });
 
@@ -929,7 +929,7 @@ test("engleski FAQ odgovara šemi, forma na /en/ koristi isti kontrakt i vodi na
   const h = harness(async () => ({ ok: true }));
   h.form.dataset = { thanks: "/en/thank-you/" };
   await h.send();
-  assert.deepEqual(h.navigations, ["/en/thank-you/"]);
+  assert.deepEqual(h.navigations, ["/en/thank-you/?p=f"]);
   assert.equal(h.calls[0].url, "https://sus.rs/api/pakum/prijava");
   assert.match(read("en/thank-you/index.html"), /<meta name="robots" content="noindex">/);
 });
@@ -946,7 +946,7 @@ test("prijava sa engleskog sajta nosi EN: ispred imena firme, srpska ne", async 
   assert.equal(telo.ime, "Čarobni brend d.o.o.");
   assert.equal(telo.brend, "");
   assert.match(telo.poruka, /Prosečna vrednost \(EUR\): 2\.500\.$/);
-  assert.deepEqual(h.navigations, ["/en/thank-you/"]);
+  assert.deepEqual(h.navigations, ["/en/thank-you/?p=f"]);
   h = harness(async () => ({ ok: true }));
   await h.send();
   telo = JSON.parse(h.calls[0].options.body);
@@ -1038,7 +1038,7 @@ test("upitnik šalje isti ugovor polja kao forma sa naslovne, sa dodatnim odgovo
   });
   assert.equal(h.calls[1].url, BIZOMS_LEAD_URL);
   assert.equal(h.calls[1].options.body, h.calls[0].options.body);
-  assert.deepEqual(h.navigations, ["/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   assert.equal(h.ponudaSubmit.disabled, true);
 });
 
@@ -1723,7 +1723,7 @@ test("izvor: klik sa Google oglasa se pamti i stiže u BizOMS kopiju sve tri for
       izvor: { ...sacuvan, vreme },
     });
   }
-  assert.deepEqual(h.navigations, ["/hvala/", "/hvala/", "/hvala/"]);
+  assert.deepEqual(h.navigations, ["/hvala/?p=f", "/hvala/?p=f", "/hvala/?p=f"]);
 });
 
 test("izvor: na sledećoj strani (interni klik, bez parametara) prijava i dalje nosi sačuvan klik sa oglasa, a engleska forma isto", async () => {
@@ -1752,7 +1752,7 @@ test("izvor: na sledećoj strani (interni klik, bez parametara) prijava i dalje 
   const kopija = JSON.parse(h.calls[1].options.body);
   assert.equal(kopija.firma, "EN: Čarobni brend d.o.o.");
   assert.deepEqual(kopija.izvor, JSON.parse(pre));
-  assert.deepEqual(h.navigations, ["/en/thank-you/"]);
+  assert.deepEqual(h.navigations, ["/en/thank-you/?p=f"]);
 });
 
 test("izvor: blokiran ili pun localStorage ne smeta formi — kopija nosi izvor ove posete, sus.rs dobija isto telo", async () => {
@@ -1778,7 +1778,7 @@ test("izvor: blokiran ili pun localStorage ne smeta formi — kopija nosi izvor 
       referrer: "www.google.com/",
     });
     assert.ok(Number.isFinite(Date.parse(vreme)));
-    assert.deepEqual(h.navigations, ["/hvala/"]);
+    assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
   }
 });
 
@@ -1866,4 +1866,105 @@ test("naslovna ima video procesa iz magacina (12.10.2026)", () => {
   for (const f of ["video/pakum-fulfilment-proces.mp4", "video/pakum-fulfilment-proces-poster.jpg"])
     assert.ok(fs.existsSync(path.join(__dirname, f)), `nedostaje ${f}`);
   assert.match(read("tema.css"), /\.video-proces video \{/);
+});
+
+// ---- Lazar 30.11.2026: Meta „Lead" samo za prijavu koja liči na firmu + ponovljena prijava se ne šalje ----
+test("jeFirma: sajt, PIB, mejl firme ili DOO/PR u imenu = firma; ime + besplatan mejl bez sajta = nije", () => {
+  const { jeFirma } = harness(async () => ({ ok: true })).api;
+  const osoba = { ime: "Marko Marković", firma: "Marko Marković", brend: "", sajt: "", pib: "", email: "marko@gmail.com" };
+  assert.equal(jeFirma(osoba), false);
+  for (const email of ["marko@yahoo.co.uk", "marko@hotmail.rs", "marko@eunet.rs", "marko@open.telekom.rs", "marko@gmial.com", "", "marko"])
+    assert.equal(jeFirma({ ...osoba, email }), false, email);
+  assert.equal(jeFirma({ ...osoba, ime: "Zlatni ključ Kuršumlija", firma: "Zlatni ključ Kuršumlija", brend: "Bilo šta" }), false);
+  assert.equal(jeFirma({ ...osoba, sajt: "https://instagram.com/mojshop" }), true);
+  assert.equal(jeFirma({ ...osoba, pib: "112233445" }), true);
+  assert.equal(jeFirma({ ...osoba, email: "prodaja@mojshop.rs" }), true);
+  for (const ime of ["Mobilland DOO", "Moj brend d.o.o.", "Marko Marković PR", "Sovereign d.o.o", "Firma a.d.", "Radnja SZR Marko", "Shop Ltd"])
+    assert.equal(jeFirma({ ...osoba, ime, firma: ime }), true, ime);
+  for (const ime of ["Prodavac", "Adrijana", "Doo-doo", "Predrag"]) assert.equal(jeFirma({ ...osoba, ime, firma: ime }), false, ime);
+});
+
+test("prijava bez znakova firme i dalje ide u sus.rs i BizOMS, a potvrda dobija ?p=o (Meta ne dobija Lead)", async () => {
+  const h = harness(async () => ({ ok: true }));
+  h.fields.ime.value = "Marko Marković";
+  h.fields.email.value = "marko@gmail.com";
+  h.fields.sajt.value = "";
+  await h.send();
+  assert.equal(h.calls.length, 2);
+  assert.equal(JSON.parse(h.calls[0].options.body).ime, "Marko Marković");
+  assert.equal(h.calls[1].url, BIZOMS_LEAD_URL);
+  assert.deepEqual(h.navigations, ["/hvala/?p=o"]);
+  const en = harness(async () => ({ ok: true }));
+  en.form.dataset = { thanks: "/en/thank-you/", lang: "en" };
+  en.fields.ime.value = "John Smith";
+  en.fields.email.value = "john@gmail.com";
+  en.fields.sajt.value = "";
+  await en.send();
+  assert.deepEqual(en.navigations, ["/en/thank-you/?p=o"]);
+});
+
+test("ista prijava (isti broj, ista forma) u 7 dana se ne šalje ponovo; druga forma, drugi broj i posle 7 dana prolaze", async () => {
+  const s = skladiste();
+  let h = harness(async () => ({ ok: true }), {}, { localStorage: s });
+  await h.send();
+  assert.equal(h.calls.length, 2);
+  h = harness(async () => ({ ok: true }), {}, { localStorage: s });
+  h.fields.telefon.value = "+381 60 000 0000";
+  await h.send();
+  assert.equal(h.calls.length, 0, "isti broj drugačije zapisan");
+  assert.deepEqual(h.navigations, []);
+  assert.match(h.status.textContent, /već primili/);
+  h.fields["q-telefon"].value = "0600000000";
+  await h.sendPonuda();
+  assert.equal(h.calls.length, 2, "upitnik u četiri koraka je druga forma");
+  h = harness(async () => ({ ok: true }), {}, { localStorage: s });
+  h.fields.telefon.value = "0611234567";
+  await h.send();
+  assert.equal(h.calls.length, 2, "drugi broj prolazi");
+  const zapis = JSON.parse(s.podaci.pakum_poslato);
+  zapis["prijava:0600000000"] -= 8 * DAN;
+  s.setItem("pakum_poslato", JSON.stringify(zapis));
+  h = harness(async () => ({ ok: true }), {}, { localStorage: s });
+  await h.send();
+  assert.equal(h.calls.length, 2, "posle 7 dana ponovo prolazi");
+});
+
+test("neuspelo slanje se ne pamti (ponovni pokušaj ide), a blokirano skladište ne zaustavlja prijave", async () => {
+  const s = skladiste();
+  let h = harness(async () => ({ ok: false }), {}, { localStorage: s });
+  await h.send();
+  assert.equal(s.podaci.pakum_poslato, undefined);
+  h = harness(async () => ({ ok: true }), {}, { localStorage: s });
+  await h.send();
+  assert.deepEqual(h.navigations, ["/hvala/?p=f"]);
+  for (let i = 0; i < 2; i += 1) {
+    const b = harness(async () => ({ ok: true }), {}, { localStorage: "blokirano" });
+    await b.send();
+    assert.deepEqual(b.navigations, ["/hvala/?p=f"]);
+  }
+});
+
+test("strane potvrde: Meta Lead samo za ?p=f, ostalo PrijavaBezFirme, parametar se skida iz adrese; hvala.html ne šalje Lead", () => {
+  const SKRIPTA = /<script>(\(function\(\)\{var s=location\.search[\s\S]*?)<\/script>/;
+  for (const file of ["hvala/index.html", "en/thank-you/index.html"]) {
+    const html = read(file);
+    assert.doesNotMatch(html, /window\.fbq&&fbq\('track','Lead'\)/, `${file}: Lead bez uslova`);
+    const kod = html.match(SKRIPTA);
+    assert.ok(kod, `${file}: skripta za Lead`);
+    for (const [search, ocekivano, skinuto] of [
+      ["?p=f", [["track", "Lead"]], true],
+      ["?p=o", [["trackCustom", "PrijavaBezFirme"]], true],
+      ["", [["trackCustom", "PrijavaBezFirme"]], false],
+      ["?p=fx", [["trackCustom", "PrijavaBezFirme"]], false],
+    ]) {
+      const dogadjaji = [];
+      const zamene = [];
+      const fbq = (...a) => dogadjaji.push(a);
+      const history = { replaceState: (_s, _t, url) => zamene.push(url) };
+      vm.runInNewContext(kod[1], { window: { fbq, history }, fbq, history, location: { search, pathname: "/hvala/", hash: "" } });
+      assert.deepEqual(dogadjaji, ocekivano, `${file} ${search}`);
+      assert.deepEqual(zamene, skinuto ? ["/hvala/"] : [], `${file} ${search}: adresa`);
+    }
+  }
+  assert.doesNotMatch(read("hvala.html"), /'Lead'/);
 });
