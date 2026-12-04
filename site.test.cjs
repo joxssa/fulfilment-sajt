@@ -794,25 +794,23 @@ test("404 stranica skida završnu kosu crtu sa starih WordPress adresa, a /hvala
 
 // ---- 13.09.2026: partnerski program (stranica + forma na isti Slack kanal) ----
 
-test("partnerski program je u meniju, footeru, sitemapu i llms.txt, a stranica ima formu sa obaveznim poljima", () => {
+// Lazar 04.12: „ostavi samo uslugu fulfilmenta … za sad nemoj da se prijavljuju“ — partnerski program (prodaja naših proizvoda),
+// uslužni uvoz, roba na veliko, skaliranje, konsultacije i reklame preusmeravaju na naslovnu; kod forme u site.js ostaje za kasnije.
+test("partnerski program i ostale usluge van fulfilmenta su sklonjeni: nema linka, nema forme, stranice preusmeravaju na naslovnu", () => {
+  const sklonjene = ["partnerski-program", "usluzni-uvoz-iz-kine", "roba-na-veliko", "skaliranje", "konsultacije", "reklame"];
   for (const file of pages) {
     const html = read(file);
-    if (html.includes('<nav aria-label="Glavna navigacija">'))
-      assert.match(html, /<a href="\/partnerski-program"[^>]*>Partneri<\/a>/, `${file}: meni`);
-    if (html.includes("<footer"))
-      assert.match(html, /<li><a href="\/partnerski-program">Partnerski program<\/a><\/li>/, `${file}: footer`);
+    for (const slug of sklonjene) assert.doesNotMatch(html, new RegExp(`href="/${slug}"`), `${file}: link ka /${slug}`);
   }
-  assert.match(read("sitemap.xml"), /<loc>https:\/\/fulfilment\.rs\/partnerski-program<\/loc>/);
-  assert.match(read("llms.txt"), /\(https:\/\/fulfilment\.rs\/partnerski-program\)/);
-  const page = read("partnerski-program.html");
-  assert.match(page, /<form class="formwrap" id="partner"/);
-  for (const id of ["p-naziv", "p-link", "p-ime", "p-telefon", "p-email"])
-    assert.match(page, new RegExp(`<input id="${id}"[^>]*\\brequired\\b`), `${id} obavezno`);
-  for (const id of ["p-kanal", "p-doseg", "p-nacin"]) assert.match(page, new RegExp(`<select id="${id}"`), id);
-  assert.match(page, /<input type="text" id="p-web" name="web"/);
-  assert.match(page, /id="partner-status"/);
-  assert.match(page, /id="partner-fallback"/);
-  assert.match(page, /site\.js\?v=20260915/);
+  for (const slug of sklonjene) {
+    const page = read(`${slug}.html`);
+    assert.ok(page.includes('<meta http-equiv="refresh" content="0; url=/">'), `${slug}: preusmerenje`);
+    assert.ok(page.includes("<script>location.replace('/')</script>"), `${slug}: JS preusmerenje`);
+    assert.match(page, /<meta name="robots" content="noindex">/, `${slug}: noindex`);
+    assert.doesNotMatch(page, /<form/, `${slug}: bez forme`);
+    assert.equal(read("sitemap.xml").includes(`/${slug}<`), false, `${slug}: sitemap`);
+    assert.equal(read("llms.txt").includes(`/${slug})`), false, `${slug}: llms`);
+  }
 });
 
 test("partnerska prijava ide istim kanalom (sus.rs + BizOMS kopija) sa jasno mapiranim poljima i potvrdom", async () => {

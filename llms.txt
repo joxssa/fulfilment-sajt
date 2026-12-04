@@ -18,7 +18,6 @@ Softver TopOMS (uključen u fulfilment za klijente): živo stanje zaliha po proi
 - [Fulfilment za dropshipping](https://fulfilment.rs/fulfilment-za-dropshipping): lager u Srbiji, pouzeće i fiskalni račun umesto slanja iz inostranstva
 - [Fulfilment za Shopify i WooCommerce prodavnice](https://fulfilment.rs/fulfilment-shopify-woocommerce): povezivanje prodavnice sa TopOMS-om, porudžbine i zalihe automatski, pouzeće i fiskalni račun nezavisno od platforme
 
-- [Partnerski program](https://fulfilment.rs/partnerski-program): za vlasnike sajtova, web shopova i kreatore — provizija po prodaji ili prodaja proizvoda PAKUM brendova bez sopstvenog magacina (PAKUM pakuje, šalje pouzećem, naplaćuje); prijava kroz formu, uslovi posle razgovora
 - [Zahtev za ponudu u četiri koraka](https://fulfilment.rs/zahtev-za-ponudu): upitnik podeljen na četiri koraka (kontakt i PIB, proizvodi i obim, napomena, pregled pre slanja); ista prijava kao forma na naslovnoj
 
 ## O firmi
